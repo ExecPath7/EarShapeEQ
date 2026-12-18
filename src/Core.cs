@@ -349,7 +349,7 @@ namespace TonelineEQ
     public class FxItem
     {
         static readonly CultureInfo IC = CultureInfo.InvariantCulture;
-        public string Kind = "gain";   // gain, balance, mono, swap, conv, vst, custom
+        public string Kind = "gain";   // gain, balance, mono, swap, crossfeed, loudness, conv, vst, custom
         public bool Enabled = true;
         public bool BeforeEq = false;
         public double Value = 0;
@@ -366,6 +366,8 @@ namespace TonelineEQ
                     case "balance": return "Balance";
                     case "mono": return "Mono";
                     case "swap": return "Swap left and right";
+                    case "crossfeed": return "Crossfeed";
+                    case "loudness": return "Loudness compensation";
                     case "conv": return "Impulse response";
                     case "vst": return "VST plugin";
                     default: return "Custom Equalizer APO lines";
@@ -383,6 +385,8 @@ namespace TonelineEQ
                     case "balance": return "Shifts the sound left (negative) or right (positive) by turning the other side down.";
                     case "mono": return "Mixes left and right together so both ears hear the same thing. Handy with one earbud, or for checking a mix.";
                     case "swap": return "Swaps the left and right channels, for headphones worn backwards or wired the wrong way.";
+                    case "crossfeed": return "Lets each ear hear a little of the other side, softened and slightly delayed, like listening to speakers. Music sounds less \"inside your head\" and hard-panned instruments are less tiring.";
+                    case "loudness": return "Your ears hear less bass and treble when it's quiet. This brings them back automatically as you turn the Windows volume down, so late-night listening doesn't sound thin. At full volume it does nothing.";
                     case "conv": return "Applies an impulse response (.wav): room simulation, speaker or headphone correction, or surround virtualizers made for Equalizer APO. The file's sample rate must match your device's (e.g. 48 kHz), or Equalizer APO skips it.";
                     case "vst": return "Runs a VST2 plugin (.dll), for example a noise gate, compressor or limiter. Use 64-bit plugins on 64-bit Windows. Optional settings: paste the ChunkData part of a VSTPlugin line from Equalizer APO's Editor.";
                     default: return "Any Equalizer APO commands, one per line. For experts: anything the Equalizer APO documentation describes works here.";
@@ -391,6 +395,10 @@ namespace TonelineEQ
         }
 
         static string Db(double v) { return v.ToString("0.##", IC); }
+        static string G(double v) { return v.ToString("0.####", IC); }
+
+        // Crossfeed strength 1..100 % -> level of the other side, from a faint -12 dB to a strong -4.5 dB (classic bs2b range).
+        public static double CrossfeedDb(double strength) { return -12 + 7.5 * ApoFormat.Clamp(strength, 0, 100) / 100.0; }
 
         public string ToApo()
         {
@@ -409,6 +417,27 @@ namespace TonelineEQ
                     return "Copy: L=0.5*L+0.5*R R=0.5*L+0.5*R";
                 case "swap":
                     return "Copy: L=R R=L";
+                case "crossfeed":
+                    {
+                        double st = ApoFormat.Clamp(Value, 0, 100);
+                        if (st < 1) return "";
+                        double fx = CrossfeedDb(st);
+                        double feed = Math.Pow(10, fx / 20), direct = 1 / (1 + feed); // direct + feed never exceeds the original level
+                        // The other side's copy is low-passed and delayed, the way the head shadows sound reaching the far ear.
+                        return "Copy: TLXF_L=L TLXF_R=R\r\n" +
+                               "Channel: TLXF_L TLXF_R\r\n" +
+                               "Filter: ON LP Fc 700 Hz\r\n" +
+                               "Delay: 0.3 ms\r\n" +
+                               "Channel: all\r\n" +
+                               "Copy: L=" + G(direct) + "*L+" + G(direct * feed) + "*TLXF_R R=" + G(direct) + "*R+" + G(direct * feed) + "*TLXF_L";
+                    }
+                case "loudness":
+                    {
+                        double st = ApoFormat.Clamp(Value, 0, 100);
+                        if (st < 1) return "";
+                        // Reference 0 dB = full Windows volume: no change there, more correction the lower the volume goes.
+                        return "LoudnessCorrection: State 1 ReferenceLevel 0 ReferenceOffset 0 Attenuation " + (st / 100.0).ToString("0.##", IC);
+                    }
                 case "conv":
                     return OneLinePath(Path) && System.IO.File.Exists(Path) ? "Convolution: " + Path : "";
                 case "vst":

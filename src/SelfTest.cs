@@ -338,6 +338,23 @@ namespace TonelineEQ
                     string gainLine = new FxItem { Kind = "gain", Value = 500 }.ToApo();
                     Check(gainLine == "Preamp: 24 dB", "gain effect not limited: " + gainLine);
                 });
+                T("crossfeed and loudness write safe Equalizer APO lines", delegate
+                {
+                    Check(new FxItem { Kind = "crossfeed", Value = 0 }.ToApo() == "", "crossfeed at 0% still wrote lines");
+                    string xf = new FxItem { Kind = "crossfeed", Value = 100 }.ToApo();
+                    Check(xf.StartsWith("Copy: TLXF_L=L TLXF_R=R") && xf.Contains("Filter: ON LP Fc 700 Hz") && xf.Contains("Delay: 0.3 ms"), "crossfeed lines wrong: " + xf);
+                    Check(xf.Contains("Channel: all\r\nCopy: L="), "crossfeed doesn't go back to all channels before mixing: " + xf);
+                    string mix = xf.Substring(xf.LastIndexOf("Copy: L=") + 8);
+                    string[] parts = mix.Split(' ')[0].Split('+');
+                    double d = double.Parse(parts[0].Split('*')[0], System.Globalization.CultureInfo.InvariantCulture), x = double.Parse(parts[1].Split('*')[0], System.Globalization.CultureInfo.InvariantCulture);
+                    Check(d + x <= 1.0001 && x > 0 && x < d, "crossfeed can clip or is mixed wrong: " + mix);
+                    Check(Math.Abs(FxItem.CrossfeedDb(500) + 4.5) < 0.001, "crossfeed strength not limited");
+                    string ld = new FxItem { Kind = "loudness", Value = 250 }.ToApo();
+                    Check(ld == "LoudnessCorrection: State 1 ReferenceLevel 0 ReferenceOffset 0 Attenuation 1", "loudness line wrong: " + ld);
+                    Check(new FxItem { Kind = "loudness", Value = 50 }.ToApo().EndsWith("Attenuation 0.5"), "loudness strength wrong");
+                    List<FxItem> back = FxItem.ParseList(FxItem.Serialize(new List<FxItem> { new FxItem { Kind = "crossfeed", Value = 35 }, new FxItem { Kind = "loudness", Value = 80, Enabled = false } }));
+                    Check(back.Count == 2 && back[0].Kind == "crossfeed" && back[0].Value == 35 && back[1].Kind == "loudness" && !back[1].Enabled, "crossfeed/loudness not saved and loaded");
+                });
                 T("mic test keeps the recording in memory", delegate
                 {
                     float[] tone = new float[4800];
@@ -521,6 +538,8 @@ namespace TonelineEQ
                     OutPage.Effects.Add(new FxItem { Kind = "balance", Value = 20 });
                     OutPage.Effects.Add(new FxItem { Kind = "mono" });
                     OutPage.Effects.Add(new FxItem { Kind = "swap", Enabled = false });
+                    OutPage.Effects.Add(new FxItem { Kind = "crossfeed", Value = 50 });
+                    OutPage.Effects.Add(new FxItem { Kind = "loudness", Value = 100 });
                     OutPage.Effects.Add(new FxItem { Kind = "conv", Path = fakeWav });
                     OutPage.Effects.Add(new FxItem { Kind = "vst", Path = fakeVst, BeforeEq = true });
                     OutPage.Effects.Add(new FxItem { Kind = "vst", Path = @"C:\missing\Gone.dll" });
@@ -533,6 +552,7 @@ namespace TonelineEQ
                     Check(body.Contains("Copy: L=0.5*L+0.5*R"), "mono missing");
                     Check(!body.Contains("Copy: L=R R=L"), "disabled effect was applied");
                     Check(body.Contains("Channel: L"), "balance missing");
+                    Check(body.Contains("TLXF_L") && body.Contains("LoudnessCorrection: State 1"), "crossfeed or loudness missing");
                     OutPage.DebugShowEffects(true);
                     Snap((FrameworkElement)Content, "03-effects.png");
                     OutPage.Effects.Clear();

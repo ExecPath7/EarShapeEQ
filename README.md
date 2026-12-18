@@ -26,6 +26,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ExecPath7/TonelineEQ/releases/latest/download/TonelineEQ.zip"><b>⬇️ Download Toneline EQ (zip)</b></a>
+</p>
+
+<p align="center">
   <img src="docs/images/main.png" width="900" alt="Toneline EQ showing the presets list, the V-shape preset on the EQ graph, the live visualizer and Now Playing">
 </p>
 
@@ -39,7 +43,7 @@
 ## Get started
 
 1. Install the free [**Equalizer APO**](https://sourceforge.net/projects/equalizerapo/) audio engine, tick your devices, and restart Windows.
-2. Download this page (**Code → Download ZIP**), extract it, and double-click **`Install Toneline EQ.cmd`**.
+2. [**Download Toneline EQ**](https://github.com/ExecPath7/TonelineEQ/releases/latest/download/TonelineEQ.zip), right-click the zip → **Extract All…**, and double-click **`Install Toneline EQ.cmd`** in the extracted folder.
 3. Open Toneline EQ, click **Connect**, and pick a preset.
 
 👉 **New to this? Follow the [step-by-step install guide](INSTALL.md).** It has pictures and fixes for common problems.
@@ -87,7 +91,9 @@
 - **Share codes:** copy a preset as a short `Toneline:…` code. Anyone can paste it to load your EQ, even from inside a chat message.
 - **Live visualizer** that colors itself by loudness.
 - **Now Playing:** shows the current song from Spotify, a browser or any player, with play, pause and skip.
-- **Effects & plugins:** gain, balance, mono, channel swap, impulse responses (convolution), VST2 plugins and custom Equalizer APO commands.
+- **Crossfeed:** makes headphones sound more like speakers in front of you, less "inside your head". One slider.
+- **Loudness compensation:** brings back bass and treble when you listen quietly, and does nothing at full volume.
+- **Effects & plugins:** gain, balance, mono, channel swap, crossfeed, loudness, impulse responses (convolution), VST2 plugins and custom Equalizer APO commands.
 - **Smooth and native:** Windows 11 Mica translucency, the Inter font, spring animations and smooth scrolling.
 - **A built-in guide** that explains bass, mids and treble in plain words.
 - **Updates in one click:** when a new version is out, an Update button shows what's new and installs it for you. Nothing installs without your click.

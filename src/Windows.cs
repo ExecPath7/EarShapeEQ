@@ -527,6 +527,7 @@ namespace TonelineEQ
             AddLinkButton(files, "Equalizer APO folder", delegate { OpenApoFolder(); });
             AddLinkButton(files, "Equalizer APO Configurator", delegate { OpenConfigurator(); });
             AddLinkButton(files, "Windows recording settings", delegate { OpenRecordingSettings(); });
+            AddLinkButton(files, "Windows spatial sound", delegate { OpenSpatialSound(); });
             AddLinkButton(files, "Restore default settings", delegate { RestoreDefaults(); });
             AddLinkButton(files, "Uninstall Toneline EQ", delegate { try { Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "--uninstall") { UseShellExecute = true }); } catch (Exception ex) { SetStatus(ex.Message); } });
             sp.Children.Add(files);
@@ -1014,6 +1015,9 @@ namespace TonelineEQ
             {
                 item("Balance", "Shifts the sound left or right by turning the other side down.");
                 item("Mono / Swap L/R", "Mix both channels together, or swap left and right.");
+                item("Crossfeed", "Mixes a little of each side into the other ear, softened and slightly delayed, so headphones sound more like speakers in front of you and less like the music is inside your head. Start around 50%.");
+                item("Spatial sound", "Windows can make headphones sound like surround with Windows Sonic (free) or other spatial sound apps you install. Turn it on per device in Settings > Files and Windows > Windows spatial sound. It works best in games and movies made for surround; for music, crossfeed usually sounds more natural.");
+                item("Loudness compensation", "Quiet listening makes bass and treble fade first. This adds them back automatically as you lower the Windows volume, and does nothing at full volume. Needs Equalizer APO 1.2 or newer.");
                 item("Impulse response", "A .wav that Equalizer APO convolves with your audio: room simulation, headphone correction or surround virtualizers made for Equalizer APO.");
                 item("VST plugin", "Any 64-bit VST2 plugin (.dll), such as a limiter or exciter. Put a limiter after the EQ to catch peaks.");
             }

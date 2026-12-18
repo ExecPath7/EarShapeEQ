@@ -33,8 +33,8 @@ Toneline EQ is the app you tune in. **Equalizer APO** is a free, open-source aud
 
 ## Step 2: Download Toneline EQ
 
-1. On Toneline EQ's GitHub page, click the green **Code** button, then **Download ZIP**.
-   (If the page has a **Releases** section on the right, you can download the zip from the latest release instead.)
+1. Download **[TonelineEQ.zip](https://github.com/ExecPath7/TonelineEQ/releases/latest/download/TonelineEQ.zip)** (the latest version).
+   (Or, on Toneline EQ's GitHub page, open the latest release under **Releases** on the right and download **TonelineEQ.zip** there.)
 2. Open your **Downloads** folder, right-click the zip and choose **Extract All…**, then **Extract**.
 
 > [!IMPORTANT]

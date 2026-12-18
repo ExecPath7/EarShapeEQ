@@ -1928,6 +1928,8 @@ namespace TonelineEQ
                 AddFxButton(adds, "balance", "+ Balance");
                 AddFxButton(adds, "mono", "+ Mono");
                 AddFxButton(adds, "swap", "+ Swap L/R");
+                AddFxButton(adds, "crossfeed", "+ Crossfeed");
+                AddFxButton(adds, "loudness", "+ Loudness");
             }
             AddFxButton(adds, "conv", "+ Impulse response");
             AddFxButton(adds, "vst", "+ VST plugin");
@@ -1954,6 +1956,8 @@ namespace TonelineEQ
                 f.Path = path;
             }
             if (kind == "custom") f.Params = "# Equalizer APO commands, one per line\r\n";
+            if (kind == "crossfeed") f.Value = 50;
+            if (kind == "loudness") f.Value = 100;
             if (Kind == PageKind.Mic && kind == "vst") f.BeforeEq = true; // gates and compressors usually go first on a mic
             Effects.Add(f);
             RebuildFx();
@@ -2050,6 +2054,31 @@ namespace TonelineEQ
                 showVal();
                 sl.ValueChanged += delegate { f.Value = Math.Round(sl.Value, bal ? 0 : 1); showVal(); FxEdited(); };
                 sl.ToolTip = f.Explain;
+                line.Children.Add(sl);
+                content.Children.Add(line);
+            }
+            else if (f.Kind == "crossfeed" || f.Kind == "loudness")
+            {
+                bool xf = f.Kind == "crossfeed";
+                DockPanel line = new DockPanel { Margin = new Thickness(28, 8, 0, 0) };
+                TextBlock val = Ui.Txt("", 12.5, "#E5E5EA");
+                val.Width = 90;
+                val.Margin = new Thickness(12, 0, 0, 0);
+                DockPanel.SetDock(val, Dock.Right);
+                line.Children.Add(val);
+                double def = xf ? 50 : 100;
+                Slider sl = new Slider { Minimum = 0, Maximum = 100, Value = f.Value, VerticalAlignment = VerticalAlignment.Center };
+                sl.MouseDoubleClick += delegate { sl.Value = def; };
+                Action showVal = delegate
+                {
+                    if (f.Value < 1) val.Text = "Off";
+                    else if (xf) val.Text = f.Value.ToString("0", IC) + "%  (" + FxItem.CrossfeedDb(f.Value).ToString("0.0", IC) + " dB)";
+                    else val.Text = f.Value.ToString("0", IC) + "%";
+                };
+                if (xf) val.Width = 130;
+                showVal();
+                sl.ValueChanged += delegate { f.Value = Math.Round(sl.Value, 0); showVal(); FxEdited(); };
+                sl.ToolTip = f.Explain + "  Double-click: back to " + def.ToString("0", IC) + "%.";
                 line.Children.Add(sl);
                 content.Children.Add(line);
             }

@@ -759,6 +759,13 @@ namespace TonelineEQ
             try { Process.Start(Sys.Tool("control.exe"), "mmsys.cpl,,1"); } catch { }
         }
 
+        // Windows keeps spatial sound per device, on the Spatial sound tab of the classic Sound window (Windows 10 and 11).
+        public void OpenSpatialSound()
+        {
+            try { Process.Start(Sys.Tool("control.exe"), "mmsys.cpl,,0"); } catch { }
+            SetStatus("Double-click your headphones, open the Spatial sound tab and pick a format");
+        }
+
         // Opens a web page in the browser. Only real web addresses are passed on to Windows, never a file or a program.
         public static void OpenUrl(string url)
         {
