@@ -1,4 +1,4 @@
-// Toneline EQ - free system-wide EQ for Windows, built on Equalizer APO.
+// EarShape EQ - free system-wide EQ for Windows, built on Equalizer APO.
 // Copyright (C) 2026 ExecPath7. Licensed under the GNU GPL v3 or later; see LICENSE.txt.
 
 using System;
@@ -14,38 +14,39 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public class UpdateInfo
     {
-        public string Tag = "";       // "v0.7", as on GitHub
+        public string Repo, Tag = "";       // "v0.7", as on GitHub
         public string Version = "";   // "0.7"
         public string Notes = "";     // the Release text, as plain text
         public string Page = "";      // the Release page, for "Open the download page"
     }
 
     // How updates work:
-    //  1. Once a day (if you said yes) Toneline EQ asks GitHub for the newest Release of ExecPath7/TonelineEQ.
+    //  1. Once a day (if you said yes) EarShape EQ asks GitHub for the newest Release of ExecPath7/EarShapeEQ.
     //  2. If it is newer, a small "Update" button shows in the window. Nothing happens until you click it.
     //  3. Update now: the source code of that Release is downloaded from GitHub (HTTPS, codeload.github.com),
     //     unpacked with Windows' own tar, and built on this PC by the Release's own build.cmd, the same way
     //     the installer does it.
     //  4. The freshly built exe is started with --finish-update. It closes this copy, puts itself in place of
     //     the installed exe (presets, settings and device links aren't touched), and opens the new version.
-    // Every future version must keep build.cmd (building out\TonelineEQ.exe) and --finish-update working.
+    // Every future version must keep build.cmd (building out\EarShapeEQ.exe) and --finish-update working.
+    // Copies from when this was Toneline EQ (0.65 to 0.8) look for out\TonelineEQ.exe, so build.cmd makes that too.
     public static class Updater
     {
-        public const string Owner = "ExecPath7", Repo = "TonelineEQ";
+        public const string Owner = "ExecPath7", Repo = "EarShapeEQ", OldRepo = "TonelineEQ";   // the GitHub project, and its name before the rename
         const string ApiHost = "api.github.com", ZipHost = "codeload.github.com";
         const int MaxApiBytes = 1024 * 1024, MaxZipBytes = 60 * 1024 * 1024;
 
-        public static string WorkDir { get { return Path.Combine(Path.GetTempPath(), "TonelineEQ-update"); } }
+        public static string WorkDir { get { return Path.Combine(Path.GetTempPath(), "EarShapeEQ-update"); } }
 
-        public static Uri LatestUri { get { return new Uri("https://" + ApiHost + "/repos/" + Owner + "/" + Repo + "/releases/latest"); } }
+        public static Uri LatestUri(string repo) { return new Uri("https://" + ApiHost + "/repos/" + Owner + "/" + repo + "/releases/latest"); }
 
         // The source code of one tagged version. The address is built here from the checked tag; nothing from the
         // answer is used as an address, so the download can't be pointed anywhere else.
-        public static Uri ZipUri(string tag) { return new Uri("https://" + ZipHost + "/" + Owner + "/" + Repo + "/zip/refs/tags/" + tag); }
+        public static Uri ZipUri(string repo, string tag) { return new Uri("https://" + ZipHost + "/" + Owner + "/" + (repo == OldRepo ? OldRepo : Repo) + "/zip/refs/tags/" + tag); }
 
         // "v0.7", "0.7", "v1.2.3": a version tag. Anything else is ignored.
         public static string VersionOfTag(string tag)
@@ -55,7 +56,7 @@ namespace TonelineEQ
             return m.Success ? m.Groups[1].Value : null;
         }
 
-        // Toneline EQ numbers its versions like decimals: 0.6 < 0.65 < 0.7 < 0.71 < 1.0. The first two parts are
+        // EarShape EQ numbers its versions like decimals: 0.6 < 0.65 < 0.7 < 0.71 < 1.0. The first two parts are
         // read as one decimal number, any parts after that count one by one (0.7 < 0.7.1 < 0.7.2 < 0.71).
         // Note: the 0.65 updater reads every two-part tag the same way, but not three-part tags, so keep to
         // two parts (0.71, 0.72, 0.8) while people may still be on 0.65.
@@ -77,24 +78,36 @@ namespace TonelineEQ
         }
 
         // Reads GitHub's answer about the latest Release. Returns null if it isn't a usable, published release.
-        public static UpdateInfo ParseRelease(string json)
+        public static UpdateInfo ParseRelease(string json) { return ParseRelease(json, Repo); }
+
+        public static UpdateInfo ParseRelease(string json, string repo)
         {
             if (string.IsNullOrEmpty(json)) return null;
             if (Regex.IsMatch(json, "\"draft\"\\s*:\\s*true") || Regex.IsMatch(json, "\"prerelease\"\\s*:\\s*true")) return null;
             string tag = JsonString(json, "tag_name");
             string ver = VersionOfTag(tag);
             if (ver == null) return null;
-            UpdateInfo u = new UpdateInfo { Tag = tag, Version = ver };
+            UpdateInfo u = new UpdateInfo { Tag = tag, Version = ver, Repo = repo };
             u.Notes = PlainNotes(JsonString(json, "body") ?? "");
-            u.Page = "https://github.com/" + Owner + "/" + Repo + "/releases/tag/" + Uri.EscapeDataString(tag);
+            u.Page = "https://github.com/" + Owner + "/" + repo + "/releases/tag/" + Uri.EscapeDataString(tag);
             return u;
         }
 
         // Asks GitHub. Returns the Release if it is newer than this copy, otherwise null. Throws if GitHub can't be reached.
         public static UpdateInfo CheckLatest()
         {
-            byte[] data = Get(LatestUri, ApiHost, MaxApiBytes, "application/vnd.github+json", 15000);
-            UpdateInfo u = ParseRelease(Encoding.UTF8.GetString(data));
+            string repo = Repo;
+            byte[] data;
+            try { data = Get(LatestUri(repo), ApiHost, MaxApiBytes, "application/vnd.github+json", 15000); }
+            catch (System.Net.WebException ex)
+            {
+                // Not found: the GitHub project still has its old name.
+                System.Net.HttpWebResponse answer = ex.Response as System.Net.HttpWebResponse;
+                if (answer == null || answer.StatusCode != System.Net.HttpStatusCode.NotFound) throw;
+                repo = OldRepo;
+                data = Get(LatestUri(repo), ApiHost, MaxApiBytes, "application/vnd.github+json", 15000);
+            }
+            UpdateInfo u = ParseRelease(Encoding.UTF8.GetString(data), repo);
             return u != null && IsNewer(u.Version, Program.Version) ? u : null;
         }
 
@@ -102,29 +115,29 @@ namespace TonelineEQ
         // Returns the folder of the unpacked source; the new exe is in its out folder.
         public static string Prepare(UpdateInfo u, string localZip, Action<string> progress)
         {
-            if (VersionOfTag(u.Tag) == null) throw new InvalidOperationException("That isn't a Toneline EQ version.");
+            if (VersionOfTag(u.Tag) == null) throw new InvalidOperationException("That isn't an EarShape EQ version.");
             string work = WorkDir;
             if (Directory.Exists(work)) Directory.Delete(work, true);
             string unpacked = Path.Combine(work, "src");
             Directory.CreateDirectory(unpacked);
             string zip = Path.Combine(work, "update.zip");
 
-            progress("Downloading Toneline EQ " + u.Version + "…");
+            progress("Downloading EarShape EQ " + u.Version + "…");
             if (localZip != null) File.Copy(localZip, zip);
-            else File.WriteAllBytes(zip, Get(ZipUri(u.Tag), ZipHost, MaxZipBytes, null, 60000));
+            else File.WriteAllBytes(zip, Get(ZipUri(u.Repo, u.Tag), ZipHost, MaxZipBytes, null, 60000));
 
             progress("Unpacking…");
             // Windows' own tar (in Windows 10 and 11) unpacks zip files. It refuses paths that would leave the folder.
             Run(Sys.Tool("tar.exe"), "-xf \"" + zip + "\" -C \"" + unpacked + "\"", unpacked, 120000);
             string root = FindSource(unpacked);
-            if (root == null) throw new InvalidOperationException("The download doesn't look like Toneline EQ.");
+            if (root == null) throw new InvalidOperationException("The download doesn't look like EarShape EQ.");
             string program = File.ReadAllText(Path.Combine(Path.Combine(root, "src"), "Program.cs"));
             if (program.IndexOf("Version = \"" + u.Version + "\"", StringComparison.Ordinal) < 0)
                 throw new InvalidOperationException("The download is not version " + u.Version + ".");
 
-            progress("Building Toneline EQ " + u.Version + " (about half a minute)…");
+            progress("Building EarShape EQ " + u.Version + " (about half a minute)…");
             string log = Run(Sys.Tool("cmd.exe"), "/d /c \"\"" + Path.Combine(root, "build.cmd") + "\"\"", root, 300000);
-            string exe = Path.Combine(Path.Combine(root, "out"), "TonelineEQ.exe");
+            string exe = Path.Combine(Path.Combine(root, "out"), "EarShapeEQ.exe");
             if (!File.Exists(exe))
             {
                 try { File.WriteAllText(Path.Combine(work, "build-log.txt"), log); } catch { }
@@ -138,7 +151,7 @@ namespace TonelineEQ
         {
             if (uri.Scheme != Uri.UriSchemeHttps || !string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase) ||
                 (host != ApiHost && host != ZipHost))
-                throw new InvalidOperationException("Toneline EQ only updates from its own GitHub page.");
+                throw new InvalidOperationException("EarShape EQ only updates from its own GitHub page.");
             return MainWindow.Fetch(uri, maxBytes, accept, timeoutMs);
         }
 
@@ -232,7 +245,7 @@ namespace TonelineEQ
 
     public partial class MainWindow
     {
-        // "1" checks daily, "0" never; missing means Toneline EQ hasn't asked yet.
+        // "1" checks daily, "0" never; missing means EarShape EQ hasn't asked yet.
         string updateCheck = "";
         DateTime updateLastCheck = DateTime.MinValue;
         string updateSkip = "";
@@ -273,8 +286,12 @@ namespace TonelineEQ
             if (Program.SelfTest || !IsInstalledCopy()) return;
             if (Program.JustUpdated)
             {
-                Dispatcher.BeginInvoke(new Action(delegate { Say("Updated to Toneline EQ " + Program.Version); }), DispatcherPriority.ApplicationIdle);
-                Task.Run(delegate { try { Directory.Delete(Updater.WorkDir, true); } catch { } });
+                Dispatcher.BeginInvoke(new Action(delegate { Say("Updated to EarShape EQ " + Program.Version); }), DispatcherPriority.ApplicationIdle);
+                Task.Run(delegate
+                {
+                    foreach (string left in new[] { Updater.WorkDir, Path.Combine(Path.GetTempPath(), "TonelineEQ-update") })
+                        try { if (Directory.Exists(left)) Directory.Delete(left, true); } catch { }
+                });
             }
             updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
             updateTimer.Tick += delegate
@@ -285,7 +302,7 @@ namespace TonelineEQ
                     if (!IsVisible || !IsActive || WindowState == WindowState.Minimized) return;
                     updateTimer.Interval = TimeSpan.FromHours(1);
                     bool yes = Ask("Check for updates automatically?",
-                        "Once a day Toneline EQ asks GitHub whether a newer version is out. Nothing is installed until you click Update, and you can change this any time in Settings.",
+                        "Once a day EarShape EQ asks GitHub whether a newer version is out. Nothing is installed until you click Update, and you can change this any time in Settings.",
                         "Check daily", "Not now");
                     SetAutoUpdateCheck(yes);
                     return;
@@ -309,7 +326,7 @@ namespace TonelineEQ
             if (updateBusy) return;
             if (!IsInstalledCopy())
             {
-                if (manual) Say("Updates work in the installed copy of Toneline EQ");
+                if (manual) Say("Updates work in the installed copy of EarShape EQ");
                 return;
             }
             updateBusy = true;
@@ -339,7 +356,7 @@ namespace TonelineEQ
             if (!IsVisible && tray != null && Notify && !updateBalloonShown)
             {
                 updateBalloonShown = true;
-                tray.ShowBalloonTip(5000, "Toneline EQ " + found.Version + " is out", "Open Toneline EQ and click Update when you're ready.", System.Windows.Forms.ToolTipIcon.None);
+                tray.ShowBalloonTip(5000, "EarShape EQ " + found.Version + " is out", "Open EarShape EQ and click Update when you're ready.", System.Windows.Forms.ToolTipIcon.None);
             }
         }
 
@@ -360,8 +377,8 @@ namespace TonelineEQ
             b.Padding = new Thickness(13, 5, 13, 5);
             b.Margin = new Thickness(0, 0, 10, 0);
             b.VerticalAlignment = VerticalAlignment.Center;
-            b.ToolTip = "A newer version of Toneline EQ is out. Click to see what's new.";
-            System.Windows.Automation.AutomationProperties.SetName(b, "Update Toneline EQ");
+            b.ToolTip = "A newer version of EarShape EQ is out. Click to see what's new.";
+            System.Windows.Automation.AutomationProperties.SetName(b, "Update EarShape EQ");
             b.Visibility = Visibility.Collapsed;
             updatePill = b;
             return b;
@@ -374,7 +391,7 @@ namespace TonelineEQ
         {
             Window win = new Window
             {
-                Title = "Toneline EQ", Width = 480, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+                Title = "EarShape EQ", Width = 480, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false, FontSize = 13, UseLayoutRounding = true,
                 Background = Theme.Br("#000000"), Foreground = Theme.Br("#E5E5EA"), FontFamily = Theme.Family
             };
@@ -388,7 +405,7 @@ namespace TonelineEQ
             mark.Margin = new Thickness(0, 0, 14, 0);
             top.Children.Add(mark);
             StackPanel titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            TextBlock head = Ui.Txt("Toneline EQ " + u.Version + " is ready", 17, "#FFFFFF");
+            TextBlock head = Ui.Txt("EarShape EQ " + u.Version + " is ready", 17, "#FFFFFF");
             head.FontWeight = FontWeights.SemiBold;
             titles.Children.Add(head);
             titles.Children.Add(Ui.Txt("You have " + Program.Version + ". Presets, settings and device links stay as they are.", 12, "#8E8E93"));
@@ -456,10 +473,10 @@ namespace TonelineEQ
                     go.IsEnabled = later.IsEnabled = true;
                     return;
                 }
-                status.Text = "Restarting Toneline EQ…";
+                status.Text = "Restarting EarShape EQ…";
                 try
                 {
-                    string exe = Path.Combine(Path.Combine(root, "out"), "TonelineEQ.exe");
+                    string exe = Path.Combine(Path.Combine(root, "out"), "EarShapeEQ.exe");
                     ProcessStartInfo psi = new ProcessStartInfo(exe, "--finish-update \"" + root + "\"");
                     psi.UseShellExecute = false;
                     psi.WorkingDirectory = root;

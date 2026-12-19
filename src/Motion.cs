@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - app-wide motion: smooth (eased) mouse-wheel scrolling, menus and tooltips that pop in,
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - app-wide motion: smooth (eased) mouse-wheel scrolling, menus and tooltips that pop in,
 // panels that slide and fade in/out, and rows that cascade in. Follows Windows' "Animation effects" setting.
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public static class Motion
     {

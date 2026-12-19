@@ -1,7 +1,7 @@
-Toneline EQ - third-party notices
+EarShape EQ - third-party notices
 ============================
 
-Toneline EQ itself is Copyright (C) 2026 ExecPath7 and licensed under the GNU
+EarShape EQ itself is Copyright (C) 2026 ExecPath7 and licensed under the GNU
 General Public License v3.0 or later (see LICENSE.txt). It includes or uses
 the following third-party work. Each keeps its own license.
 
@@ -45,15 +45,15 @@ oratory1990, Crinacle, Rtings and others), credited in each preset's name.
 
 3. Equalizer APO (not included)
 -------------------------------
-Toneline EQ writes settings for Equalizer APO, which does the audio processing.
+EarShape EQ writes settings for Equalizer APO, which does the audio processing.
 Equalizer APO is a separate program by Jonas Thedering, licensed under the GNU
-GPL v2, and is NOT included with Toneline EQ. Users download it from
+GPL v2, and is NOT included with EarShape EQ. Users download it from
 https://sourceforge.net/projects/equalizerapo/
 
 
 4. Microsoft Windows and .NET Framework
 ---------------------------------------
-Toneline EQ is built with the C# compiler and WPF libraries that ship with Windows
+EarShape EQ is built with the C# compiler and WPF libraries that ship with Windows
 and runs on them. None of their files are included.
 
 
@@ -61,7 +61,7 @@ Trademarks
 ----------
 Apple, AirPods, iOS, macOS and SF Pro are trademarks of Apple Inc. Windows is a
 trademark of Microsoft Corporation. NVIDIA, Spotify, Discord, OBS and every
-other product or company name shown in Toneline EQ, its guide or downloaded presets
+other product or company name shown in EarShape EQ, its guide or downloaded presets
 belong to their owners. They are used only to describe compatibility or to name the device a
-preset was measured on. Toneline EQ is an independent project and is not affiliated
+preset was measured on. EarShape EQ is an independent project and is not affiliated
 with, sponsored by or endorsed by any of them.

@@ -1,5 +1,5 @@
 @echo off
-rem Builds Toneline EQ into out\ (developers and CI). Users run "Install Toneline EQ.cmd" instead.
+rem Builds EarShape EQ into out\ (developers and CI). Users run "Install EarShape EQ.cmd" instead.
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
@@ -15,11 +15,13 @@ if exist "%WM%\Windows.Media.winmd" (
     for /f "delims=" %%f in ('dir /s /b "%WINDIR%\Microsoft.NET\assembly\GAC_MSIL\%%a\%%a.dll" 2^>nul') do set "NP=!NP! /r:%%f"
   )
 )
-"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:out\TonelineEQ.exe /win32icon:TonelineEQ.ico !REFS! !NP! src\*.cs
+"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:out\EarShapeEQ.exe /win32icon:EarShapeEQ.ico !REFS! !NP! src\*.cs
 if not errorlevel 1 goto built
 echo Building without Now Playing...
-"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:out\TonelineEQ.exe /win32icon:TonelineEQ.ico !REFS! src\*.cs
+"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:out\EarShapeEQ.exe /win32icon:EarShapeEQ.ico !REFS! src\*.cs
 if errorlevel 1 exit /b 1
 :built
 xcopy /y /q /i fonts out\fonts >nul
-echo Built out\TonelineEQ.exe
+rem Toneline EQ 0.65 to 0.8 (this app's old name) updates itself by running out\TonelineEQ.exe. Keep this copy.
+copy /y out\EarShapeEQ.exe out\TonelineEQ.exe >nul
+echo Built out\EarShapeEQ.exe

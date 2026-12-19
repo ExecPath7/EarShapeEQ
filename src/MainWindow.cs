@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - main window: header, pages, Equalizer APO connection, saving, tray and startup.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - main window: header, pages, Equalizer APO connection, saving, tray and startup.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -24,13 +24,13 @@ using Microsoft.Win32;
 using WF = System.Windows.Forms;
 using SD = System.Drawing;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     // ------------------------------------------------------------------ Equalizer APO integration
     public static class Apo
     {
-        public const string FileName = "TonelineEQ.txt";
-        public const string LegacyFileName = "EasyEQ.txt";   // what this app wrote when it was called EasyEQ
+        public const string FileName = "EarShapeEQ.txt";
+        public static readonly string[] LegacyFileNames = { "TonelineEQ.txt", "EasyEQ.txt" };   // what this app wrote under its old names
 
         public static string ConfigDir()
         {
@@ -70,29 +70,36 @@ namespace TonelineEQ
                 string cfg = Path.Combine(dir, "config.txt");
                 if (!File.Exists(cfg)) return false;
                 foreach (string l in File.ReadAllLines(cfg))
-                    if (Regex.IsMatch(l.Trim(), @"^Include\s*:\s*TonelineEQ\.txt$", RegexOptions.IgnoreCase)) return true;
+                    if (Regex.IsMatch(l.Trim(), @"^Include\s*:\s*EarShapeEQ\.txt$", RegexOptions.IgnoreCase)) return true;
             }
             catch { }
             return false;
         }
 
-        // Before the rename, config.txt included EasyEQ.txt. Point it at TonelineEQ.txt instead (keeping the same EQ),
-        // and empty the old file so the EQ is never applied twice. Returns true when something was moved.
+        // Under its old names (EasyEQ, then Toneline EQ) this app wrote another file. Point config.txt at EarShapeEQ.txt
+        // instead (keeping the same EQ), and empty the old file so the EQ is never applied twice. True when something was moved.
         public static bool MigrateLegacy(string dir)
         {
             try
             {
                 string cfg = Path.Combine(dir, "config.txt");
                 if (!File.Exists(cfg)) return false;
-                string text = File.ReadAllText(cfg);
-                Regex inc = new Regex(@"^(\s*Include\s*:\s*)EasyEQ\.txt(\s*)$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
-                if (!inc.IsMatch(text)) return false;
-                string oldFile = Path.Combine(dir, LegacyFileName), newFile = Path.Combine(dir, FileName);
-                if (File.Exists(oldFile) && !File.Exists(newFile)) File.Copy(oldFile, newFile);
-                string next = inc.Replace(text, "${1}" + FileName + "${2}").Replace("# Managed by EasyEQ.", "# Managed by Toneline EQ.");
-                File.WriteAllText(cfg, next, new UTF8Encoding(false));
-                if (File.Exists(oldFile)) File.WriteAllText(oldFile, "# EasyEQ is now Toneline EQ, which writes " + FileName + ".\r\n", new UTF8Encoding(false));
-                return true;
+                string newFile = Path.Combine(dir, FileName);
+                bool moved = false;
+                foreach (string legacy in LegacyFileNames)
+                {
+                    string text = File.ReadAllText(cfg);
+                    Regex inc = new Regex(@"^(\s*Include\s*:\s*)" + Regex.Escape(legacy) + @"(\s*)$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+                    if (!inc.IsMatch(text)) continue;
+                    string oldFile = Path.Combine(dir, legacy);
+                    // CanWrite may just have made an empty new file: that doesn't count as an EQ.
+                    if (File.Exists(oldFile) && (!File.Exists(newFile) || new FileInfo(newFile).Length == 0)) File.Copy(oldFile, newFile, true);
+                    string next = inc.Replace(text, "${1}" + FileName + "${2}").Replace("# Managed by EasyEQ.", "# Managed by EarShape EQ.").Replace("# Managed by Toneline EQ.", "# Managed by EarShape EQ.");
+                    File.WriteAllText(cfg, next, new UTF8Encoding(false));
+                    if (File.Exists(oldFile)) File.WriteAllText(oldFile, "# This app is now called EarShape EQ and writes " + FileName + ".\r\n", new UTF8Encoding(false));
+                    moved = true;
+                }
+                return moved;
             }
             catch { return false; }
         }
@@ -103,10 +110,10 @@ namespace TonelineEQ
             string backup = null;
             if (File.Exists(cfg))
             {
-                backup = "config-before-TonelineEQ-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt";
+                backup = "config-before-EarShapeEQ-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt";
                 File.Copy(cfg, Path.Combine(dir, backup), true);
             }
-            string text = "# Managed by Toneline EQ." + (backup != null ? " Your previous settings are in " + backup + "." : "") + "\r\nInclude: " + FileName + "\r\n";
+            string text = "# Managed by EarShape EQ." + (backup != null ? " Your previous settings are in " + backup + "." : "") + "\r\nInclude: " + FileName + "\r\n";
             File.WriteAllText(cfg, text, new UTF8Encoding(false));
             return backup;
         }
@@ -173,7 +180,7 @@ namespace TonelineEQ
 
         public MainWindow()
         {
-            Title = "Toneline EQ";
+            Title = "EarShape EQ";
             Width = 1220; Height = 820; MinWidth = 960; MinHeight = 640;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             FontSize = 13;
@@ -204,7 +211,7 @@ namespace TonelineEQ
             active = s.TryGetValue("tab", out tab) && tab == "mic" ? MicPage : OutPage;
 
             try { Application.Current.Resources = Theme.Resources(); } catch (Exception ex) { Store.LogError(ex); }
-            // Windows 11: translucent Mica window with Toneline EQ's header as the title bar, like a Mac app.
+            // Windows 11: translucent Mica window with EarShape EQ's header as the title bar, like a Mac app.
             glassOn = WantGlass();
             if (glassOn) Glass.SetChrome(this, true, 58);
             SourceInitialized += delegate { if (glassOn && !Glass.Enable(this, false)) { glassOn = false; Glass.SetChrome(this, false, 0); if (uiBuilt) BuildUI(); } };
@@ -230,7 +237,7 @@ namespace TonelineEQ
                 if (Notify && !trayTipShown && tray != null)
                 {
                     trayTipShown = true;
-                    tray.ShowBalloonTip(4000, "Toneline EQ is still running", "Your EQ stays on. Click the tray icon to open Toneline EQ, or right-click it to quit.", WF.ToolTipIcon.None);
+                    tray.ShowBalloonTip(4000, "EarShape EQ is still running", "Your EQ stays on. Click the tray icon to open EarShape EQ, or right-click it to quit.", WF.ToolTipIcon.None);
                 }
             };
             IsVisibleChanged += delegate
@@ -245,7 +252,7 @@ namespace TonelineEQ
             Application.Current.Activated += delegate { AppActive = true; };
             Application.Current.Deactivated += delegate { AppActive = false; };
             // Older versions kept the last "Test my mic" recording in the temp folder. It now stays in memory; remove the leftover.
-            try { string oldRec = Path.Combine(Path.GetTempPath(), "TonelineEQ-mic-test.wav"); if (File.Exists(oldRec)) File.Delete(oldRec); } catch { }
+            try { string oldRec = Path.Combine(Path.GetTempPath(), "EarShapeEQ-mic-test.wav"); if (File.Exists(oldRec)) File.Delete(oldRec); } catch { }
             Application.Current.Exit += delegate { if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; } };
             if (askStartup && !Program.SelfTest) SetStartup(true);
             StartUpdater();
@@ -258,7 +265,7 @@ namespace TonelineEQ
             if (Program.StartInTray) Dispatcher.BeginInvoke(new Action(TrimMemory), DispatcherPriority.ApplicationIdle);
         }
 
-        // True while Toneline EQ (any of its windows) is the app you're using.
+        // True while EarShape EQ (any of its windows) is the app you're using.
         public bool AppActive = true;
 
         [System.Runtime.InteropServices.DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
@@ -383,7 +390,8 @@ namespace TonelineEQ
             OutPage.SetVisualizerActive(false);
             MicPage.SetVisualizerActive(false);
             if (Theme.Translucent != glassOn) { Theme.Translucent = glassOn; Theme.Invalidate(); }
-            Background = glassOn ? Brushes.Transparent : Theme.Br("#000000");
+            Background = glassOn ? Glass.Backing() : Theme.Br("#000000");
+            Glass.SyncTheme(this);
             Foreground = Theme.Br("#E5E5EA");
             FontFamily = Theme.Family;
 
@@ -425,7 +433,7 @@ namespace TonelineEQ
             Border logo = Ui.Logo(34);
             logo.Margin = new Thickness(0, 0, 12, 0);
             left.Children.Add(logo);
-            TextBlock name = Ui.Txt("Toneline EQ", 21, "#FFFFFF");
+            TextBlock name = Ui.Txt("EarShape EQ", 21, "#FFFFFF");
             name.FontWeight = FontWeights.Bold;
             left.Children.Add(name);
 
@@ -610,7 +618,7 @@ namespace TonelineEQ
         {
             if (devicesRead == DateTime.MinValue) RefreshDeviceLists();
             StringBuilder sb = new StringBuilder();
-            sb.Append("# Written by Toneline EQ. Change it in Toneline EQ; this file is rewritten on every edit.\r\n\r\n");
+            sb.Append("# Written by EarShape EQ. Change it in EarShape EQ; this file is rewritten on every edit.\r\n\r\n");
             List<string> outs = Guids(OutPage, outDevices);
             if (outs.Count > 0)
             {
@@ -673,7 +681,7 @@ namespace TonelineEQ
             if (apoDir == null)
             {
                 apoWritable = apoHooked = false;
-                ShowBanner("Equalizer APO isn't installed. Toneline EQ needs it to change Windows sound. Install it, tick your headphones, DAC and microphone in its Configurator, restart Windows, then open Toneline EQ again.",
+                ShowBanner("Equalizer APO isn't installed. EarShape EQ needs it to change Windows sound. Install it, tick your headphones, DAC and microphone in its Configurator, restart Windows, then open EarShape EQ again.",
                     "Get Equalizer APO", delegate { OpenUrl("https://sourceforge.net/projects/equalizerapo/"); });
                 return;
             }
@@ -681,9 +689,9 @@ namespace TonelineEQ
             if (apoWritable && !Program.SelfTest) Apo.MigrateLegacy(apoDir);
             apoHooked = Apo.IsHooked(apoDir);
             if (!apoWritable)
-                ShowBanner("Windows blocked Toneline EQ from saving into Equalizer APO's config folder. Run it as administrator once to connect.", "Restart as administrator", RestartAsAdmin);
+                ShowBanner("Windows blocked EarShape EQ from saving into Equalizer APO's config folder. Run it as administrator once to connect.", "Restart as administrator", RestartAsAdmin);
             else if (!apoHooked)
-                ShowBanner("Equalizer APO isn't reading Toneline EQ yet. Connect backs up your current config.txt and points Equalizer APO at Toneline EQ.", "Connect", Connect);
+                ShowBanner("Equalizer APO isn't reading EarShape EQ yet. Connect backs up your current config.txt and points Equalizer APO at EarShape EQ.", "Connect", Connect);
             else
                 HideBanner();
             UpdateApoWarnings();
@@ -783,14 +791,14 @@ namespace TonelineEQ
             tray.MouseClick += delegate (object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Left) ShowFromTray(); };
 
             trayMenu = new WF.ContextMenuStrip();
-            WF.ToolStripMenuItem open = new WF.ToolStripMenuItem("Open Toneline EQ", null, delegate { ShowFromTray(); });
+            WF.ToolStripMenuItem open = new WF.ToolStripMenuItem("Open EarShape EQ", null, delegate { ShowFromTray(); });
             open.Font = new SD.Font("Segoe UI", 9.5f, SD.FontStyle.Bold);
             trayOut = new WF.ToolStripMenuItem("Headphone EQ on", null, delegate { OutPage.SetBypass(!OutPage.Bypass); });
             trayMic = new WF.ToolStripMenuItem("Mic EQ on", null, delegate { MicPage.SetBypass(!MicPage.Bypass); });
             trayPresets = new WF.ToolStripMenuItem("Headphone presets");
             trayMicPresets = new WF.ToolStripMenuItem("Mic presets");
             trayStartup = new WF.ToolStripMenuItem("Start with Windows", null, delegate { SetStartup(!IsStartup()); });
-            WF.ToolStripMenuItem quit = new WF.ToolStripMenuItem("Quit Toneline EQ", null, delegate { QuitApp(); });
+            WF.ToolStripMenuItem quit = new WF.ToolStripMenuItem("Quit EarShape EQ", null, delegate { QuitApp(); });
             trayMenu.Items.AddRange(new WF.ToolStripItem[] { open, new WF.ToolStripSeparator(), trayOut, trayPresets, trayMic, trayMicPresets, new WF.ToolStripSeparator(), trayStartup, quit });
             StyleMenu(trayMenu);
             StyleMenu(trayPresets.DropDown);
@@ -836,7 +844,7 @@ namespace TonelineEQ
         void UpdateTrayText()
         {
             if (tray == null) return;
-            string t = "Toneline EQ · " + (OutPage.Bypass ? "EQ off" : OutPage.Current.Name);
+            string t = "EarShape EQ · " + (OutPage.Bypass ? "EQ off" : OutPage.Current.Name);
             if (t.Length > 63) t = t.Substring(0, 60) + "...";
             tray.Text = t;
         }
@@ -872,7 +880,7 @@ namespace TonelineEQ
             try
             {
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey))
-                    return k != null && k.GetValue("TonelineEQ") != null;
+                    return k != null && k.GetValue("EarShapeEQ") != null;
             }
             catch { return false; }
         }
@@ -883,8 +891,8 @@ namespace TonelineEQ
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (on) k.SetValue("TonelineEQ", "\"" + Process.GetCurrentProcess().MainModule.FileName + "\" --tray");
-                    else k.DeleteValue("TonelineEQ", false);
+                    if (on) k.SetValue("EarShapeEQ", "\"" + Process.GetCurrentProcess().MainModule.FileName + "\" --tray");
+                    else k.DeleteValue("EarShapeEQ", false);
                 }
             }
             catch (Exception ex) { Store.LogError(ex); SetStatus("Couldn't change startup: " + ex.Message); }

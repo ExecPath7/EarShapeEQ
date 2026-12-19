@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - core data, Equalizer APO text format, filter maths, help texts, storage and built-in presets.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - core data, Equalizer APO text format, filter maths, help texts, storage and built-in presets.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public enum FilterType { Peak, LowShelf, HighShelf, LowPass, HighPass }
     public enum PageKind { Output, Mic }
@@ -68,7 +68,7 @@ namespace TonelineEQ
             return v < lo ? lo : (v > hi ? hi : v);
         }
 
-        // Limits for anything read from outside Toneline EQ (share codes, pasted text, downloads, files). They keep a
+        // Limits for anything read from outside EarShape EQ (share codes, pasted text, downloads, files). They keep a
         // broken or hostile text from freezing the app, and from setting a volume that could hurt ears or headphones.
         public const int MaxTextChars = 200000, MaxLineChars = 300, MaxParsedBands = 64;
         public const double MinPreamp = -24, MaxPreamp = 6;
@@ -501,7 +501,7 @@ namespace TonelineEQ
 
     // ------------------------------------------------------------------ Windows' own tools
     // Explorer, Control Panel and the command prompt are started by their full path, never just by name. A look-alike
-    // file placed next to Toneline EQ (a folder any program of yours can write to) can then never be started in their
+    // file placed next to EarShape EQ (a folder any program of yours can write to) can then never be started in their
     // place, which matters most after "Restart as administrator".
     public static class Sys
     {
@@ -514,45 +514,61 @@ namespace TonelineEQ
         }
     }
 
-    // ------------------------------------------------------------------ Local storage (%APPDATA%\TonelineEQ)
+    // ------------------------------------------------------------------ Local storage (%APPDATA%\EarShapeEQ)
     public static class Store
     {
         public static string DirOverride; // self-test uses its own folder so real settings are never touched
+
+        // The installer window only looks: until you click Install, settings are read where the old version keeps them.
+        public static bool ReadOldFolder;
+
+        static string AppData(string name) { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), name); }
 
         public static string Dir
         {
             get
             {
-                string d = DirOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TonelineEQ");
+                string d = DirOverride ?? AppData("EarShapeEQ");
                 if (DirOverride == null && !Directory.Exists(d))
-                    MigrateFolder(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EasyEQ"), d);
+                    foreach (string old in new[] { "TonelineEQ", "EasyEQ" })
+                    {
+                        if (!Directory.Exists(AppData(old))) continue;
+                        if (ReadOldFolder) return AppData(old);
+                        MigrateFolder(AppData(old), d);
+                        break;
+                    }
                 Directory.CreateDirectory(d);
                 return d;
             }
         }
 
-        // First run after the rename: copy presets and settings from the EasyEQ folder (the old folder stays as a backup).
+        // First run after a rename: copy presets and settings from the old name's folder (which stays as a backup).
+        // The copy is finished next to its final place first, so an interrupted one is simply done again.
         public static bool MigrateFolder(string from, string to)
         {
             try
             {
                 if (!Directory.Exists(from) || Directory.Exists(to)) return false;
+                string part = to + ".part";
+                if (Directory.Exists(part)) Directory.Delete(part, true);
+                Directory.CreateDirectory(part);
                 foreach (string src in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
                 {
                     string rel = src.Substring(from.Length).TrimStart('\\', '/');
                     if (rel.Equals("error.log", StringComparison.OrdinalIgnoreCase)) continue;
-                    string dst = Path.Combine(to, rel);
+                    string dst = Path.Combine(part, rel);
                     Directory.CreateDirectory(Path.GetDirectoryName(dst));
                     File.Copy(src, dst, false);
                 }
                 // A background picture lives in the settings folder: point the setting at the copy.
-                string st = Path.Combine(to, "settings.txt");
+                string st = Path.Combine(part, "settings.txt");
                 if (File.Exists(st))
                 {
                     string text = File.ReadAllText(st);
                     string fixedText = text.Replace(from + "\\", to + "\\");
                     if (fixedText != text) File.WriteAllText(st, fixedText);
                 }
+                Directory.Move(part, to);
                 return true;
             }
             catch { return false; }
@@ -642,10 +658,10 @@ namespace TonelineEQ
     }
 
     // ------------------------------------------------------------------ Built-in presets
-    // Share codes: a preset packed into one short line ("Toneline:...", or "EasyEQ:..." from before the rename) that anyone can paste into Toneline EQ.
+    // Share codes: a preset packed into one short line ("EarShape:...", or "Toneline:..." and "EasyEQ:..." from its old names) that anyone can paste into EarShape EQ.
     public static class ShareCode
     {
-        const string Prefix = "Toneline:";
+        const string Prefix = "EarShape:";
         public const int MaxCodeChars = 40000, MaxUnpackedChars = 65536;
 
         public static string Encode(Preset p)
@@ -663,7 +679,7 @@ namespace TonelineEQ
         public static Preset Decode(string text)
         {
             if (string.IsNullOrEmpty(text)) return null;
-            Match m = Regex.Match(text, @"(?:Toneline|EasyEQ):([A-Za-z0-9_\-]{8,})");
+            Match m = Regex.Match(text, @"(?:EarShape|Toneline|EasyEQ):([A-Za-z0-9_\-]{8,})");
             if (!m.Success) return null;
             if (m.Groups[1].Length > MaxCodeChars) return null;   // far longer than any real preset
             try

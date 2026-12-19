@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - Settings (including appearance) and Guide windows.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - Settings (including appearance) and Guide windows.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,7 +13,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public partial class MainWindow
     {
@@ -53,7 +53,8 @@ namespace TonelineEQ
 
         void StyleChild(Window win)
         {
-            win.Background = ChildGlass(win) ? (Brush)Brushes.Transparent : Theme.Br("#000000");
+            win.Background = ChildGlass(win) ? Glass.Backing() : Theme.Br("#000000");
+            Glass.SyncTheme(win);
             win.Foreground = Theme.Br("#E5E5EA");
             win.FontFamily = Theme.Family;
         }
@@ -305,7 +306,7 @@ namespace TonelineEQ
                 rs.Padding = new Thickness(12, 4, 12, 5);
                 rs.Margin = new Thickness(10, 0, 0, 0);
                 rs.FontSize = 12;
-                rs.ToolTip = "Back to how Toneline EQ comes";
+                rs.ToolTip = "Back to how EarShape EQ comes";
                 tools.Children.Add(rs);
             }
             sp.Children.Add(tools);
@@ -448,19 +449,19 @@ namespace TonelineEQ
             StackPanel sp = new StackPanel { Margin = new Thickness(26, 4, 26, 26) };
 
             sp.Children.Add(SectionTitle("General"));
-            sp.Children.Add(OptionRow("Start with Windows", "Toneline EQ opens quietly in the tray when you sign in.", Toggle(IsStartup(), delegate (bool on) { SetStartup(on); })));
-            sp.Children.Add(OptionRow("Keep running in the tray when I close the window", "Off means the close button quits Toneline EQ. Your EQ stays on either way, because Equalizer APO applies it.", Toggle(CloseToTray, delegate (bool on) { CloseToTray = on; SaveAll(); })));
-            sp.Children.Add(OptionRow("Show tray notifications", "The reminder that Toneline EQ is still running after you close the window.", Toggle(Notify, delegate (bool on) { Notify = on; SaveAll(); })));
-            sp.Children.Add(OptionRow("Check for updates automatically", "Once a day Toneline EQ asks its GitHub page whether a newer version is out. Nothing is installed until you click Update. You have version " + Program.Version + ".",
+            sp.Children.Add(OptionRow("Start with Windows", "EarShape EQ opens quietly in the tray when you sign in.", Toggle(IsStartup(), delegate (bool on) { SetStartup(on); })));
+            sp.Children.Add(OptionRow("Keep running in the tray when I close the window", "Off means the close button quits EarShape EQ. Your EQ stays on either way, because Equalizer APO applies it.", Toggle(CloseToTray, delegate (bool on) { CloseToTray = on; SaveAll(); })));
+            sp.Children.Add(OptionRow("Show tray notifications", "The reminder that EarShape EQ is still running after you close the window.", Toggle(Notify, delegate (bool on) { Notify = on; SaveAll(); })));
+            sp.Children.Add(OptionRow("Check for updates automatically", "Once a day EarShape EQ asks its GitHub page whether a newer version is out. Nothing is installed until you click Update. You have version " + Program.Version + ".",
                 Toggle(AutoUpdateCheck, delegate (bool on) { SetAutoUpdateCheck(on); })));
             WrapPanel upd = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
             AddLinkButton(upd, "Check for updates now", delegate { CheckForUpdate(true); });
             sp.Children.Add(upd);
-            sp.Children.Add(OptionRow("Use less memory in the tray", "A few seconds after you close the window, Toneline EQ frees its interface, so it uses very little memory in the background. Reopening takes a moment longer.", Toggle(LowMemory, delegate (bool on) { LowMemory = on; SaveAll(); })));
+            sp.Children.Add(OptionRow("Use less memory in the tray", "A few seconds after you close the window, EarShape EQ frees its interface, so it uses very little memory in the background. Reopening takes a moment longer.", Toggle(LowMemory, delegate (bool on) { LowMemory = on; SaveAll(); })));
             string keys = "Ctrl+Alt+E: headphone EQ on/off.  Ctrl+Alt+M: mic EQ on/off.  Ctrl+Alt+Page Down / Page Up: next / previous headphone preset. They work in games too and show a small on-screen message.";
             if (Hotkeys && HotkeyProblems.Count > 0) keys += "  Already used by another app: " + string.Join(", ", HotkeyProblems) + ".";
             sp.Children.Add(OptionRow("Keyboard shortcuts", keys, Toggle(Hotkeys, delegate (bool on) { Hotkeys = on; ApplyHotkeySetting(); SaveAll(); RebuildSettings(); })));
-            sp.Children.Add(PageReset("Reset these settings", "Tray, notifications, memory and shortcuts go back to how Toneline EQ comes. Start with Windows is left as it is.", delegate
+            sp.Children.Add(PageReset("Reset these settings", "Tray, notifications, memory and shortcuts go back to how EarShape EQ comes. Start with Windows is left as it is.", delegate
             {
                 CloseToTray = true; Notify = true; LowMemory = true;
                 if (!Hotkeys) { Hotkeys = true; ApplyHotkeySetting(); }
@@ -529,9 +530,9 @@ namespace TonelineEQ
             AddLinkButton(files, "Windows recording settings", delegate { OpenRecordingSettings(); });
             AddLinkButton(files, "Windows spatial sound", delegate { OpenSpatialSound(); });
             AddLinkButton(files, "Restore default settings", delegate { RestoreDefaults(); });
-            AddLinkButton(files, "Uninstall Toneline EQ", delegate { try { Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "--uninstall") { UseShellExecute = true }); } catch (Exception ex) { SetStatus(ex.Message); } });
+            AddLinkButton(files, "Uninstall EarShape EQ", delegate { try { Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "--uninstall") { UseShellExecute = true }); } catch (Exception ex) { SetStatus(ex.Message); } });
             sp.Children.Add(files);
-            TextBlock ver = Ui.Txt("Toneline EQ " + Program.Version + "  ·  powered by Equalizer APO", 11.5, "#8E8E93");
+            TextBlock ver = Ui.Txt("EarShape EQ " + Program.Version + "  ·  powered by Equalizer APO", 11.5, "#8E8E93");
             ver.Margin = new Thickness(2, 12, 0, 0);
             sp.Children.Add(ver);
             TextBlock legal = Ui.Txt(LegalText, 11, "#8E8E93");
@@ -588,11 +589,11 @@ namespace TonelineEQ
         }
 
         public const string LegalText =
-            "Copyright \u00A9 2026 ExecPath7. Toneline EQ is free software under the GNU General Public License v3: you may share and change it under its terms. " +
+            "Copyright \u00A9 2026 ExecPath7. EarShape EQ is free software under the GNU General Public License v3: you may share and change it under its terms. " +
             "It comes with ABSOLUTELY NO WARRANTY. Use at your own risk: big EQ boosts can be loud, so start with the volume low. " +
-            "Toneline EQ collects no data. It is not affiliated with Equalizer APO, AutoEQ, Apple, Microsoft or any headphone brand; their names are trademarks of their owners.";
+            "EarShape EQ collects no data. It is not affiliated with Equalizer APO, AutoEQ, Apple, Microsoft or any headphone brand; their names are trademarks of their owners.";
 
-        // Opens a notice file installed next to TonelineEQ.exe (or in the source folder when run from a build).
+        // Opens a notice file installed next to EarShapeEQ.exe (or in the source folder when run from a build).
         static void OpenInstalledDoc(string name)
         {
             try
@@ -666,7 +667,7 @@ namespace TonelineEQ
             mark.Margin = new Thickness(0, 0, 8, 0);
             dc.Children.Add(mark);
             dc.Children.Add(new TextBlock { Text = "Default", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-            Button defBtn = new Button { Content = dc, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(8, 4, 12, 4), ToolTip = "How Toneline EQ looks when you first install it: black, blue accent, solid panels, Inter, Spectrum colors." };
+            Button defBtn = new Button { Content = dc, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(8, 4, 12, 4), ToolTip = "How EarShape EQ looks when you first install it: black, blue accent, solid panels, Inter, Spectrum colors." };
             if (isDefault) { defBtn.BorderBrush = Theme.Br("#D4B470"); defBtn.BorderThickness = new Thickness(2); }
             defBtn.Click += delegate { Theme.ResetAll(); VizColor = 0; openWheel = null; OptionsChanged(); ApplyTheme(); };
             presets.Children.Add(defBtn);
@@ -687,12 +688,12 @@ namespace TonelineEQ
                 };
                 presets.Children.Add(b);
             }
-            sp.Children.Add(Block("Theme", "Default is how Toneline EQ comes. The others set accent, background and text together; fine-tune each below.", presets));
+            sp.Children.Add(Block("Theme", "Default is how EarShape EQ comes. The others set accent, background and text together; fine-tune each below.", presets));
 
             sp.Children.Add(Block("Accent color", "Used for highlights: switches, selected items and buttons.",
                 ColorEditor("accent", Theme.AccentSwatches, Theme.Accent, Theme.Hex(Theme.Accent) != Theme.Hex(Theme.DefAccent),
                     delegate (Color c) { Theme.Accent = c; ApplyTheme(); }, delegate { Theme.Accent = Theme.DefAccent; ApplyTheme(); })));
-            sp.Children.Add(Block("Background color", "Every panel, border and muted label is derived from this and the text color. A light background switches Toneline EQ to light mode.",
+            sp.Children.Add(Block("Background color", "Every panel, border and muted label is derived from this and the text color. A light background switches EarShape EQ to light mode.",
                 ColorEditor("bg", Theme.BgSwatches, Theme.Bg, Theme.Hex(Theme.Bg) != Theme.Hex(Theme.DefBg),
                     delegate (Color c) { Theme.Bg = c; Theme.FixTextContrast(); ApplyTheme(); }, delegate { Theme.Bg = Theme.DefBg; Theme.FixTextContrast(); ApplyTheme(); })));
             sp.Children.Add(Block("Text color", null,
@@ -797,7 +798,7 @@ namespace TonelineEQ
 
         void RestoreDefaults()
         {
-            if (!Confirm("Restore default settings?", "Tray, equalizer, visualizer and appearance settings go back to how Toneline EQ comes. Your presets, device links and the EQ you have now are kept.", "Restore")) return;
+            if (!Confirm("Restore default settings?", "Tray, equalizer, visualizer and appearance settings go back to how EarShape EQ comes. Your presets, device links and the EQ you have now are kept.", "Restore")) return;
             CloseToTray = true; Notify = true; AutoPreamp = false; VizFilled = true; VizColor = 0;
             GraphRange = 15; VizRange = 80; VizFps = 0; VizSmooth = 1;
             LevelMatch = true; LowMemory = true;
@@ -835,7 +836,7 @@ namespace TonelineEQ
         {
             Window win = new Window
             {
-                Title = "Toneline EQ", Width = 430, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+                Title = "EarShape EQ", Width = 430, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false, FontSize = 13, UseLayoutRounding = true,
                 Background = Theme.Br("#000000"), Foreground = Theme.Br("#E5E5EA"), FontFamily = Theme.Family
             };
@@ -888,7 +889,7 @@ namespace TonelineEQ
         {
             guideKind = kind;
             if (guideWin != null) { RebuildGuide(); guideWin.Activate(); return; }
-            guideWin = MakeChildWindow("Toneline EQ guide", 760, 840);
+            guideWin = MakeChildWindow("EarShape EQ guide", 760, 840);
             guideWin.Closed += delegate { guideWin = null; };
             RebuildGuide();
             guideWin.Show();
@@ -971,7 +972,7 @@ namespace TonelineEQ
                 para("Equalizer APO only processes microphones you enable. Open its Configurator, go to the Capture devices tab, tick your mic (it shows up by name), click OK and restart Windows. Then pick presets on the Microphone page like you do for headphones. Discord, games, OBS and every other app get the EQ'd voice.");
                 button("Open Equalizer APO Configurator", delegate { OpenConfigurator(); });
                 h("Hear what you sound like");
-                para("You won't hear mic EQ unless you listen back. Easiest: press Test my mic at the top of the Microphone page. Toneline EQ records 5 seconds with the EQ applied and plays it back. For live listening: Windows recording settings, double-click your mic, Listen tab, tick 'Listen to this device'. Untick it when done, because it adds a small echo. Or record yourself in Voice Recorder, or use Discord's Let's Check mic test. The Visualizer on the Microphone page shows your voice live.");
+                para("You won't hear mic EQ unless you listen back. Easiest: press Test my mic at the top of the Microphone page. EarShape EQ records 5 seconds with the EQ applied and plays it back. For live listening: Windows recording settings, double-click your mic, Listen tab, tick 'Listen to this device'. Untick it when done, because it adds a small echo. Or record yourself in Voice Recorder, or use Discord's Let's Check mic test. The Visualizer on the Microphone page shows your voice live.");
                 button("Open Windows recording settings", delegate { OpenRecordingSettings(); });
                 h("What lives where in a voice");
                 item("Below 80 Hz  Rumble", "Desk bumps, fans, footsteps and electrical hum. Your voice has almost nothing here: a high pass at 70-100 Hz removes it safely. Do this first.");
@@ -984,7 +985,7 @@ namespace TonelineEQ
                 h("A simple order that works");
                 para("1. High pass around 80 Hz. 2. Cut mud around 250-400 Hz. 3. Add a little presence around 3-4 kHz. 4. Tame harsh 's' sounds if needed. 5. Press Auto for the preamp. Set your input level on the interface first: loud talking should peak well below the top, then EQ.");
                 h("Apps that fight your EQ");
-                para("Discord, Zoom and some games have their own noise suppression and automatic gain control. If your voice pumps or sounds processed, turn off Automatic Gain Control in that app and let Toneline EQ do the shaping.");
+                para("Discord, Zoom and some games have their own noise suppression and automatic gain control. If your voice pumps or sounds processed, turn off Automatic Gain Control in that app and let EarShape EQ do the shaping.");
             }
 
             h("Gain (dB)");
@@ -1026,8 +1027,8 @@ namespace TonelineEQ
                 item("VST plugin", "Any 64-bit VST2 plugin (.dll). For a mic, the classics are a noise gate (silences the background when you're not talking) and noise reduction before the EQ, and a compressor (evens out loud and quiet speech) after it. The free ReaPlugs bundle from Cockos includes ReaGate, ReaFIR and ReaComp.");
                 item("Impulse response", "A .wav convolved with your voice, for example a room or radio effect.");
             }
-            item("Custom lines", "Any Equalizer APO commands, one per line, for anything Toneline EQ doesn't have a control for.");
-            para("Plugin settings: plugins start with their default settings. To fine-tune one, set it up in Equalizer APO's own Editor, copy the ChunkData part of its VSTPlugin line, and paste it into the plugin's settings box in Toneline EQ.");
+            item("Custom lines", "Any Equalizer APO commands, one per line, for anything EarShape EQ doesn't have a control for.");
+            para("Plugin settings: plugins start with their default settings. To fine-tune one, set it up in Equalizer APO's own Editor, copy the ChunkData part of its VSTPlugin line, and paste it into the plugin's settings box in EarShape EQ.");
 
             if (guideKind == PageKind.Output)
             {
@@ -1041,7 +1042,7 @@ namespace TonelineEQ
                 : "On the Microphone page the visualizer shows your mic live, so you can see rumble below 80 Hz, how much boom your voice has and where harsh 's' sounds peak. Windows shows its mic-in-use icon while it runs; switch the visualizer off to stop that.");
 
             h("If the EQ does nothing");
-            item("Device not ticked", "Equalizer APO only works on devices ticked in its Configurator. Toneline EQ shows a red note on the page when the current device isn't, with a Fix button. Bluetooth headphones often appear twice (Headphones and Headset); tick both.");
+            item("Device not ticked", "Equalizer APO only works on devices ticked in its Configurator. EarShape EQ shows a red note on the page when the current device isn't, with a Fix button. Bluetooth headphones often appear twice (Headphones and Headset); tick both.");
             item("After a Windows or driver update", "Big updates can remove Equalizer APO from your devices. Open the Configurator, tick them again, press OK and restart. If it still doesn't work, tick 'Troubleshooting options' there and try the other install mode.");
             item("Banner says not connected", "Press Connect at the top. If Windows blocks it, use Restart as administrator once.");
             item("Sound got quieter", "That's the preamp making room for boosts. Raise the Windows volume a little. Cutting instead of boosting needs less preamp.");
@@ -1053,7 +1054,7 @@ namespace TonelineEQ
             item("Keyboard shortcuts", "Ctrl+Alt+E and Ctrl+Alt+M switch the headphone and mic EQ on or off; Ctrl+Alt+Page Down / Page Up change the headphone preset. They work in games and show a small message.");
             item("Undo", "Ctrl+Z and Ctrl+Y, or the Undo and Redo buttons, step back and forth through your changes.");
             item("Arrow keys", "Click a dot on the graph, then nudge it with the keyboard: up and down change the gain, left and right the frequency. Hold Shift for small steps. Delete removes the band.");
-            item("Share code", "In the ⋯ menu next to Save: Copy share code puts your EQ in one short line (Toneline:...). Send it to anyone; they paste it with Paste from clipboard. Plain Equalizer APO or AutoEQ text pastes too.");
+            item("Share code", "In the ⋯ menu next to Save: Copy share code puts your EQ in one short line (EarShape:...). Send it to anyone; they paste it with Paste from clipboard. Plain Equalizer APO or AutoEQ text pastes too.");
 
             h("Tips");
             para("Make small moves (2-3 dB) and compare with the EQ on/off switch. Listen at your normal volume, since everything sounds better louder. Cut before you boost. Save presets you like so you can switch in one click from the tray icon.");

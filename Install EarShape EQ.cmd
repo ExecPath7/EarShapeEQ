@@ -1,15 +1,15 @@
 @echo off
 setlocal enabledelayedexpansion
-title Toneline EQ setup
+title EarShape EQ setup
 cd /d "%~dp0"
 
 rem Opened from inside the ZIP? Windows then unpacks only this one file, so the app's code isn't here.
 if not exist "src\Program.cs" (
   echo.
-  echo  The rest of Toneline EQ is missing next to this file.
+  echo  The rest of EarShape EQ is missing next to this file.
   echo.
   echo  If you opened it from inside the ZIP: close this window, right-click the ZIP,
-  echo  choose "Extract All...", and run "Install Toneline EQ.cmd" from the extracted folder.
+  echo  choose "Extract All...", and run "Install EarShape EQ.cmd" from the extracted folder.
   echo.
   pause
   exit /b 1
@@ -23,11 +23,11 @@ if not exist "%FW%\csc.exe" (
   exit /b 1
 )
 
-set "OUT=%TEMP%\TonelineEQ-build"
+set "OUT=%TEMP%\EarShapeEQ-build"
 if exist "%OUT%" rmdir /s /q "%OUT%"
 mkdir "%OUT%"
 
-rem "Now Playing" uses Windows' media APIs (Windows 10 1809 and later). If they're missing, Toneline EQ builds without it.
+rem "Now Playing" uses Windows' media APIs (Windows 10 1809 and later). If they're missing, EarShape EQ builds without it.
 set "NP="
 set "WM=%WINDIR%\System32\WinMetadata"
 if exist "%WM%\Windows.Media.winmd" (
@@ -36,22 +36,22 @@ if exist "%WM%\Windows.Media.winmd" (
     for /f "delims=" %%f in ('dir /s /b "%WINDIR%\Microsoft.NET\assembly\GAC_MSIL\%%a\%%a.dll" 2^>nul') do set "NP=!NP! /r:%%f"
   )
 )
-echo Building Toneline EQ...
-"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"%OUT%\TonelineEQ.exe" /win32icon:TonelineEQ.ico ^
+echo Building EarShape EQ...
+"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"%OUT%\EarShapeEQ.exe" /win32icon:EarShapeEQ.ico ^
   /lib:"%FW%\WPF" /r:System.dll /r:System.Core.dll /r:System.Xaml.dll /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   !NP! src\*.cs > "%OUT%\build.txt" 2>&1
 if not errorlevel 1 goto built
 rem Build again without Now Playing (older Windows), showing any errors.
-"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"%OUT%\TonelineEQ.exe" /win32icon:TonelineEQ.ico ^
+"%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"%OUT%\EarShapeEQ.exe" /win32icon:EarShapeEQ.ico ^
   /lib:"%FW%\WPF" /r:System.dll /r:System.Core.dll /r:System.Xaml.dll /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   src\*.cs
 if errorlevel 1 (
   echo.
-  echo Build failed. Copy the errors above into an issue on Toneline EQ's GitHub page.
+  echo Build failed. Copy the errors above into an issue on EarShape EQ's GitHub page.
   pause
   exit /b 1
 )
 :built
 
 if exist fonts xcopy /y /q /i fonts "%OUT%\fonts" >nul
-start "" "%OUT%\TonelineEQ.exe" --setup "%~dp0."
+start "" "%OUT%\EarShapeEQ.exe" --setup "%~dp0."

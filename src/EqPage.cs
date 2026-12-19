@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - one equalizer page (headphones/speakers or microphone): presets, graph, bands, effects and visualizer.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - one equalizer page (headphones/speakers or microphone): presets, graph, bands, effects and visualizer.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,7 +18,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public static class Ui
     {
@@ -450,7 +450,7 @@ namespace TonelineEQ
             if (Bypass)
             {
                 // Level-matched: keep the preamp so "EQ off" isn't louder, which would make the EQ sound worse than it is.
-                string off = "# " + Title + " EQ is switched off in Toneline EQ\r\n";
+                string off = "# " + Title + " EQ is switched off in EarShape EQ\r\n";
                 if (host.LevelMatch && Current.Preamp < 0) off += "Preamp: " + ApoFormat.N(Current.Preamp) + " dB\r\n";
                 return off;
             }
@@ -865,7 +865,7 @@ namespace TonelineEQ
             await System.Threading.Tasks.Task.Delay(1300);
             float[] s = capture.TakeRecording();
             if (started && !vizRunning) capture.Stop();
-            if (s.Length > 0) WriteWav(Path.Combine(Path.GetTempPath(), "TonelineEQ-selftest.wav"), s, capture.SampleRate);
+            if (s.Length > 0) WriteWav(Path.Combine(Path.GetTempPath(), "EarShapeEQ-selftest.wav"), s, capture.SampleRate);
             return s.Length;
         }
         Border sideHost;
@@ -901,7 +901,7 @@ namespace TonelineEQ
             add("Import a file…", delegate { ImportFile(); }, "Open a ParametricEQ.txt from AutoEQ or any Equalizer APO config file");
             add("Copy as text", delegate { CopyPreset(); }, "Copy this EQ as Equalizer APO text, to share it or keep a backup");
             add("Paste from clipboard", delegate { PastePreset(); }, "Load an EQ from a share code, or from copied Equalizer APO or AutoEQ text");
-            add("Copy share code", delegate { CopyShareCode(); }, "Copy this EQ as one short line. Send it to a friend; they paste it into Toneline EQ with Paste from clipboard.");
+            add("Copy share code", delegate { CopyShareCode(); }, "Copy this EQ as one short line. Send it to a friend; they paste it into EarShape EQ with Paste from clipboard.");
             m.Items.Add(new Separator());
             add("Delete saved preset", delegate { DeletePreset(); }, "Delete the selected saved preset");
             if (Kind == PageKind.Mic)
@@ -1373,7 +1373,7 @@ namespace TonelineEQ
 
         void CopyPreset()
         {
-            try { Clipboard.SetText(ApoFormat.ToText(Current, "# " + Current.Name + " (Toneline EQ)\r\n")); host.Say("Copied as Equalizer APO text"); }
+            try { Clipboard.SetText(ApoFormat.ToText(Current, "# " + Current.Name + " (EarShape EQ)\r\n")); host.Say("Copied as Equalizer APO text"); }
             catch (Exception ex) { host.Say("Couldn't copy: " + ex.Message); }
         }
 
@@ -1383,7 +1383,7 @@ namespace TonelineEQ
             {
                 string code = ShareCode.Encode(Current);
                 Clipboard.SetText(code);
-                host.Say("Share code copied. Paste it into Toneline EQ on any PC");
+                host.Say("Share code copied. Paste it into EarShape EQ on any PC");
             }
             catch (Exception ex) { host.Say("Couldn't copy: " + ex.Message); }
         }
@@ -2167,7 +2167,7 @@ namespace TonelineEQ
             if (now == lastFrame) return;
             double dtMs = lastFrame == TimeSpan.Zero ? 16.7 : (now - lastFrame).TotalMilliseconds;
             // While a game (or any other app) runs full screen, 30 frames a second is plenty: the PC's power goes to the game.
-            // Toneline EQ itself, maximized or not, always runs at the rate you chose.
+            // EarShape EQ itself, maximized or not, always runs at the rate you chose.
             int cap = host.VizFps;
             if (!Program.SelfTest && host.OtherAppFullscreen && (cap <= 0 || cap > 30)) cap = 30;
             double minMs = cap <= 0 ? 0 : 1000.0 / cap * 0.85;

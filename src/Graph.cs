@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - the EQ graph (curve, draggable bands) and the live spectrum under it, styled after the AirPods EQ:
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - the EQ graph (curve, draggable bands) and the live spectrum under it, styled after the AirPods EQ:
 // colour follows level, not frequency. Bars run blue at the centre line through cyan, mint and yellow to orange
 // at their tips; the curve is mint at 0 dB, turns yellow and orange as it boosts and cyan and blue as it cuts.
 using System;
@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public static class Plot
     {

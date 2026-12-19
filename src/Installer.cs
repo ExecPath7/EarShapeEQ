@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - per-user installer and uninstaller (no admin rights needed).
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - per-user installer and uninstaller (no admin rights needed).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,13 +9,14 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
     class ShellLinkCom { }
@@ -45,13 +46,13 @@ namespace TonelineEQ
 
     public static class Installer
     {
-        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TonelineEQ";
+        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\EarShapeEQ";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
-        public static string InstallDir { get { return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), "TonelineEQ"); } }
-        public static string InstalledExe { get { return Path.Combine(InstallDir, "TonelineEQ.exe"); } }
-        static string StartMenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Toneline EQ.lnk"); } }
-        static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Toneline EQ.lnk"); } }
+        public static string InstallDir { get { return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), "EarShapeEQ"); } }
+        public static string InstalledExe { get { return Path.Combine(InstallDir, "EarShapeEQ.exe"); } }
+        static string StartMenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "EarShape EQ.lnk"); } }
+        static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "EarShape EQ.lnk"); } }
         static string SelfExe { get { return Process.GetCurrentProcess().MainModule.FileName; } }
 
         public static bool IsInstalled { get { return File.Exists(InstalledExe); } }
@@ -68,52 +69,54 @@ namespace TonelineEQ
             Marshal.ReleaseComObject(link);
         }
 
-        // Before the rename this app was called EasyEQ. Installing Toneline EQ quits and removes that old copy:
-        // its startup entry, Start menu and desktop shortcuts, Apps entry and program folder. Settings and presets
-        // are copied over by Store the first time Toneline EQ runs.
-        static void RemoveLegacyEasyEQ()
+        // This app was called EasyEQ, then Toneline EQ. Installing EarShape EQ (or updating to it) quits and removes the
+        // old copy: its startup entry, Start menu and desktop shortcuts, Apps entry and program folder. Settings and
+        // presets are copied over by Store afterwards.
+        static readonly string[] OldIds = { "TonelineEQ", "EasyEQ" };
+        static readonly string[] OldTitles = { "Toneline EQ", "EasyEQ" };
+
+        static string OldDir(string id) { return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), id); }
+        static string OldExe(string id) { return Path.Combine(OldDir(id), id + ".exe"); }
+        static string OldStartLink(string title) { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), title + ".lnk"); }
+        static string OldDesktopLink(string title) { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), title + ".lnk"); }
+
+        static void RemoveLegacy()
         {
-            try { using (EventWaitHandle quit = EventWaitHandle.OpenExisting("EasyEQ.Quit")) quit.Set(); } catch { }
-            foreach (Process p in Process.GetProcessesByName("EasyEQ"))
+            for (int n = 0; n < OldIds.Length; n++)
             {
-                try { if (!p.WaitForExit(5000)) p.Kill(); } catch { }
+                string id = OldIds[n];
+                Quit(id);
+                try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null) k.DeleteValue(id, false); } catch { }
+                try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + id, false); } catch { }
+                foreach (string lnk in new[] { OldStartLink(OldTitles[n]), OldDesktopLink(OldTitles[n]) })
+                    try { if (File.Exists(lnk)) File.Delete(lnk); } catch { }
+                try { if (Directory.Exists(OldDir(id))) Directory.Delete(OldDir(id), true); } catch { }
             }
-            try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null) k.DeleteValue("EasyEQ", false); } catch { }
-            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\EasyEQ", false); } catch { }
-            foreach (string lnk in new[] {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "EasyEQ.lnk"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "EasyEQ.lnk") })
-                try { if (File.Exists(lnk)) File.Delete(lnk); } catch { }
-            string oldDir = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), "EasyEQ");
-            try { if (Directory.Exists(oldDir)) Directory.Delete(oldDir, true); } catch { }
         }
 
-        static string LegacyDesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "EasyEQ.lnk"); } }
+        static bool LegacyDesktopLink { get { return OldTitles.Any(t => File.Exists(OldDesktopLink(t))); } }
+        static bool LegacyStartMenuLink { get { return OldTitles.Any(t => File.Exists(OldStartLink(t))); } }
 
-        // Keep the old copy's "start with Windows" choice when updating from EasyEQ.
+        // Keep the old copy's "start with Windows" choice.
         static bool LegacyStartsWithWindows()
         {
-            try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("EasyEQ") != null; }
+            try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && OldIds.Any(id => k.GetValue(id) != null); }
             catch { return false; }
         }
 
         public static bool DebugFreshInstall;   // self-test: show the first-time install screen (with a generic user folder)
 
-        public static bool LegacyInstalled
-        {
-            get { return File.Exists(Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), "EasyEQ"), "EasyEQ.exe")); }
-        }
+        public static bool LegacyInstalled { get { return OldIds.Any(id => File.Exists(OldExe(id))); } }
 
-        // Asks a running Toneline EQ to quit and waits for it, so its exe can be replaced or removed.
-        static void StopRunningInstances()
+        // Asks a running EarShape EQ to quit and waits for it, so its exe can be replaced or removed.
+        static void StopRunningInstances() { Quit("EarShapeEQ"); }
+
+        // Never this process: an update started by Toneline EQ runs from a file that still has the old name.
+        static void Quit(string id)
         {
-            try
-            {
-                using (EventWaitHandle quit = EventWaitHandle.OpenExisting("TonelineEQ.Quit")) quit.Set();
-            }
-            catch { }
+            try { using (EventWaitHandle quit = EventWaitHandle.OpenExisting(id + ".Quit")) quit.Set(); } catch { }
             int self = Process.GetCurrentProcess().Id;
-            foreach (Process p in Process.GetProcessesByName("TonelineEQ"))
+            foreach (Process p in Process.GetProcessesByName(id))
             {
                 if (p.Id == self) continue;
                 try { if (!p.WaitForExit(5000)) p.Kill(); } catch { }
@@ -124,8 +127,8 @@ namespace TonelineEQ
         {
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
             {
-                if (on) k.SetValue("TonelineEQ", "\"" + exe + "\" --tray");
-                else k.DeleteValue("TonelineEQ", false);
+                if (on) k.SetValue("EarShapeEQ", "\"" + exe + "\" --tray");
+                else k.DeleteValue("EarShapeEQ", false);
             }
         }
 
@@ -133,9 +136,9 @@ namespace TonelineEQ
         {
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(UninstallKey))
             {
-                k.SetValue("DisplayName", "Toneline EQ");
+                k.SetValue("DisplayName", "EarShape EQ");
                 k.SetValue("DisplayVersion", Program.Version);
-                k.SetValue("Publisher", "Toneline EQ");
+                k.SetValue("Publisher", "EarShape EQ");
                 k.SetValue("DisplayIcon", exe + ",0");
                 k.SetValue("InstallLocation", InstallDir);
                 k.SetValue("UninstallString", "\"" + exe + "\" --uninstall");
@@ -208,7 +211,7 @@ namespace TonelineEQ
             return Ui.Primary(new Button { Content = text, Padding = new Thickness(22, 8, 22, 8) });
         }
 
-        // The bundled Inter font (SIL Open Font License) goes next to TonelineEQ.exe in a fonts folder.
+        // The bundled Inter font (SIL Open Font License) goes next to EarShapeEQ.exe in a fonts folder.
         static void CopyFonts(string exeDir, string sourceDir) { CopyFonts(exeDir, sourceDir, InstallDir); }
 
         static void CopyFonts(string exeDir, string sourceDir, string installDir)
@@ -223,7 +226,7 @@ namespace TonelineEQ
             foreach (string f in Directory.GetFiles(from))
             {
                 try { File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true); }
-                catch (IOException) { }   // a running Toneline EQ may still hold the old font open; it is identical
+                catch (IOException) { }   // a running EarShape EQ may still hold the old font open; it is identical
             }
         }
 
@@ -235,10 +238,13 @@ namespace TonelineEQ
         {
             bool dryRun = !string.IsNullOrEmpty(into);
             string dir = dryRun ? into : InstallDir;
-            string target = Path.Combine(dir, "TonelineEQ.exe");
+            string target = Path.Combine(dir, "EarShapeEQ.exe");
+            // Updating from a copy with an old name: keep its shortcuts and "Start with Windows" choice under the new one.
+            bool renamed = !dryRun && !IsInstalled && LegacyInstalled;
+            string oldExe = OldIds.Select(id => OldExe(id)).FirstOrDefault(f => File.Exists(f));
             try
             {
-                if (!dryRun) StopRunningInstances();
+                if (!dryRun) { foreach (string id in OldIds) Quit(id); StopRunningInstances(); }
                 Directory.CreateDirectory(dir);
                 // The old exe may stay locked for a moment after it closes.
                 for (int i = 0; ; i++)
@@ -256,6 +262,13 @@ namespace TonelineEQ
                 CopyFonts(Path.GetDirectoryName(SelfExe), sourceDir, dir);
                 if (dryRun) return true;
                 Register(target);
+                if (renamed)
+                {
+                    if (LegacyStartMenuLink) CreateShortcut(StartMenuLink, target, "", "EarShape EQ equalizer");
+                    if (LegacyDesktopLink) CreateShortcut(DesktopLink, target, "", "EarShape EQ equalizer");
+                    if (LegacyStartsWithWindows()) SetRun(true, target);
+                    RemoveLegacy();
+                }
                 Process.Start(new ProcessStartInfo(target, "--updated") { UseShellExecute = false, WorkingDirectory = dir });
                 return true;
             }
@@ -264,7 +277,8 @@ namespace TonelineEQ
                 Store.LogError(ex);
                 if (!dryRun)
                 {
-                    MessageBox.Show("Toneline EQ couldn't finish the update: " + ex.Message + "\n\nYour presets and settings are safe. Download the new version from the Toneline EQ GitHub page and run its installer.", "Toneline EQ", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("EarShape EQ couldn't finish the update: " + ex.Message + "\n\nYour presets and settings are safe. Download the new version from the EarShape EQ GitHub page and run its installer.", "EarShape EQ", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    if (renamed && File.Exists(oldExe)) target = oldExe;
                     try { if (File.Exists(target)) Process.Start(new ProcessStartInfo(target) { UseShellExecute = false, WorkingDirectory = dir }); } catch { }
                 }
                 return false;
@@ -275,24 +289,24 @@ namespace TonelineEQ
         public static Window SetupWindow(string sourceDir)
         {
             bool update = !DebugFreshInstall && (IsInstalled || LegacyInstalled);
-            Window win = MakeWindow(update ? "Update Toneline EQ" : "Install Toneline EQ", 560, 560);
+            Window win = MakeWindow(update ? "Update EarShape EQ" : "Install EarShape EQ", 560, 560);
             StackPanel sp = new StackPanel { Margin = new Thickness(30, 26, 30, 24) };
-            sp.Children.Add(Header(update ? "Update Toneline EQ" : "Install Toneline EQ", "Version " + Program.Version + "  ·  system-wide EQ for headphones and microphone"));
+            sp.Children.Add(Header(update ? "Update EarShape EQ" : "Install EarShape EQ", "Version " + Program.Version + "  ·  system-wide EQ for headphones and microphone"));
 
-            TextBlock where = Ui.Txt("Installs for your Windows account only, so no administrator rights are needed:\n" + (DebugFreshInstall ? @"C:\Users\you\AppData\Local\Programs\TonelineEQ" : InstallDir), 12, "#8E8E93");
+            TextBlock where = Ui.Txt("Installs for your Windows account only, so no administrator rights are needed:\n" + (DebugFreshInstall ? @"C:\Users\you\AppData\Local\Programs\EarShapeEQ" : InstallDir), 12, "#8E8E93");
             where.TextWrapping = TextWrapping.Wrap;
             where.Margin = new Thickness(0, 0, 0, 10);
             sp.Children.Add(where);
-            TextBlock terms = Ui.Txt("By installing you accept the GNU GPL v3 license (LICENSE.txt). Toneline EQ is free and comes with no warranty; use it at your own risk. It collects no data.", 11.5, "#8E8E93");
+            TextBlock terms = Ui.Txt("By installing you accept the GNU GPL v3 license (LICENSE.txt). EarShape EQ is free and comes with no warranty; use it at your own risk. It collects no data.", 11.5, "#8E8E93");
             terms.TextWrapping = TextWrapping.Wrap;
             terms.Margin = new Thickness(0, 0, 0, 18);
             sp.Children.Add(terms);
 
             StackPanel opts = OptionGroup(sp);
             CheckBox startMenu = Option(opts, "Add to the Start menu", true);
-            CheckBox desktop = Option(opts, "Add a desktop shortcut", !DebugFreshInstall && (File.Exists(DesktopLink) || File.Exists(LegacyDesktopLink)));
+            CheckBox desktop = Option(opts, "Add a desktop shortcut", !DebugFreshInstall && (File.Exists(DesktopLink) || LegacyDesktopLink));
             CheckBox startup = Option(opts, "Start with Windows (quietly, in the tray)", !update || MainWindow.IsStartup() || LegacyStartsWithWindows());
-            CheckBox open = Option(opts, "Open Toneline EQ when done", true);
+            CheckBox open = Option(opts, "Open EarShape EQ when done", true);
 
             bool apo = Apo.ConfigDir() != null;
             Border apoBox = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 10, 0, 0), Background = apo ? Theme.Panel() : Theme.Br("#312323") };
@@ -304,8 +318,8 @@ namespace TonelineEQ
                 apoRow.Children.Add(get);
             }
             TextBlock apoText = Ui.Txt(apo
-                ? "Equalizer APO is installed. When Toneline EQ opens, click Connect once to link them."
-                : "Equalizer APO isn't installed yet. Toneline EQ needs it to change Windows sound. Install it (tick your headphones, DAC and mic in its Configurator), then restart Windows.",
+                ? "Equalizer APO is installed. When EarShape EQ opens, click Connect once to link them."
+                : "Equalizer APO isn't installed yet. EarShape EQ needs it to change Windows sound. Install it (tick your headphones, DAC and mic in its Configurator), then restart Windows.",
                 12.5, apo ? "#AEAEB2" : "#FF6961");
             apoText.TextWrapping = TextWrapping.Wrap;
             apoText.Margin = new Thickness(0, 0, 12, 0);
@@ -336,8 +350,9 @@ namespace TonelineEQ
                 status.Text = "Installing…";
                 try
                 {
-                    RemoveLegacyEasyEQ();
+                    RemoveLegacy();
                     StopRunningInstances();
+                    Store.ReadOldFolder = false;   // the old copy has closed and saved: its settings can move over now
                     Directory.CreateDirectory(InstallDir);
                     string self = SelfExe;
                     if (!string.Equals(Path.GetFullPath(self), Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase))
@@ -352,18 +367,18 @@ namespace TonelineEQ
                         }
                     }
                     CopyFonts(Path.GetDirectoryName(self), sourceDir);
-                    if (startMenu.IsChecked == true) CreateShortcut(StartMenuLink, InstalledExe, "", "Toneline EQ equalizer");
+                    if (startMenu.IsChecked == true) CreateShortcut(StartMenuLink, InstalledExe, "", "EarShape EQ equalizer");
                     else if (File.Exists(StartMenuLink)) File.Delete(StartMenuLink);
-                    if (desktop.IsChecked == true) CreateShortcut(DesktopLink, InstalledExe, "", "Toneline EQ equalizer");
+                    if (desktop.IsChecked == true) CreateShortcut(DesktopLink, InstalledExe, "", "EarShape EQ equalizer");
                     else if (File.Exists(DesktopLink)) File.Delete(DesktopLink);
                     SetRun(startup.IsChecked == true, InstalledExe);
                     Register(InstalledExe);
-                    // Remember the startup choice so Toneline EQ doesn't ask again on first run.
+                    // Remember the startup choice so EarShape EQ doesn't ask again on first run.
                     Dictionary<string, string> s = Store.LoadSettings();
                     s["startupAsked"] = "1";
                     Store.SaveSettings(s);
 
-                    status.Text = "Done. You can delete the folder you installed from. Toneline EQ is in the Start menu, and you can remove it any time from Windows Settings > Apps.";
+                    status.Text = "Done. You can delete the folder you installed from. EarShape EQ is in the Start menu, and you can remove it any time from Windows Settings > Apps.";
                     if (open.IsChecked == true)
                     {
                         Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
@@ -393,21 +408,21 @@ namespace TonelineEQ
         static string LatestBackup(string dir)
         {
             if (dir == null || !Directory.Exists(dir)) return null;
-            // Backups made by Toneline EQ, or by EasyEQ before the rename.
-            string[] files = Directory.GetFiles(dir, "config-before-TonelineEQ-*.txt").Concat(Directory.GetFiles(dir, "config-before-EasyEQ-*.txt")).ToArray();
-            return files.Length == 0 ? null : files.OrderBy(f => f, StringComparer.OrdinalIgnoreCase).Last();
+            // Backups made by EarShape EQ, or by it under its old names; the newest one wins.
+            string[] files = new[] { "EarShapeEQ" }.Concat(OldIds).SelectMany(id => Directory.GetFiles(dir, "config-before-" + id + "-*.txt")).ToArray();
+            return files.Length == 0 ? null : files.OrderBy(f => Regex.Match(f, @"[0-9]+-[0-9]+\.txt$").Value, StringComparer.Ordinal).Last();
         }
 
         public static Window UninstallWindow()
         {
-            Window win = MakeWindow("Uninstall Toneline EQ", 560, 470);
+            Window win = MakeWindow("Uninstall EarShape EQ", 560, 470);
             StackPanel sp = new StackPanel { Margin = new Thickness(30, 26, 30, 24) };
-            sp.Children.Add(Header("Uninstall Toneline EQ", "Version " + Program.Version));
+            sp.Children.Add(Header("Uninstall EarShape EQ", "Version " + Program.Version));
 
             string apoDir = Apo.ConfigDir();
             string backup = LatestBackup(apoDir);
             StackPanel opts = OptionGroup(sp);
-            CheckBox restore = Option(opts, backup != null ? "Put back my Equalizer APO settings from before Toneline EQ" : "Turn off Toneline EQ's EQ in Equalizer APO", true);
+            CheckBox restore = Option(opts, backup != null ? "Put back my Equalizer APO settings from before EarShape EQ" : "Turn off EarShape EQ's EQ in Equalizer APO", true);
             CheckBox keep = Option(opts, "Keep my presets and settings (for a later reinstall)", true);
             TextBlock note = Ui.Txt("Equalizer APO itself stays installed. Remove it separately in Windows Settings > Apps if you want.", 12, "#8E8E93");
             note.TextWrapping = TextWrapping.Wrap;
@@ -442,7 +457,7 @@ namespace TonelineEQ
                     {
                         if (backup != null) File.Copy(backup, Path.Combine(apoDir, "config.txt"), true);
                         string ours = Path.Combine(apoDir, Apo.FileName);
-                        if (File.Exists(ours)) File.WriteAllText(ours, "# Toneline EQ was uninstalled\r\n");
+                        if (File.Exists(ours)) File.WriteAllText(ours, "# EarShape EQ was uninstalled\r\n");
                     }
                     catch (UnauthorizedAccessException)
                     {
@@ -483,7 +498,7 @@ namespace TonelineEQ
                 }
                 catch (Exception ex) { problems.Add("Program folder: " + ex.Message); }
 
-                status.Text = problems.Count == 0 ? "Toneline EQ was removed." : "Toneline EQ was removed, with these notes:\n" + string.Join("\n", problems);
+                status.Text = problems.Count == 0 ? "EarShape EQ was removed." : "EarShape EQ was removed, with these notes:\n" + string.Join("\n", problems);
                 if (problems.Count > 0) status.Foreground = Theme.Br("#FF6961");
                 finished = true;
                 go.Content = "Close";

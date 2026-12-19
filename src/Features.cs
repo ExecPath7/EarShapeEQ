@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - device watching, per-device presets, Equalizer APO health check, global shortcuts,
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - device watching, per-device presets, Equalizer APO health check, global shortcuts,
 // on-screen display, low-memory tray mode and AutoEQ search.
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public class AutoEqEntry
     {
@@ -355,7 +355,7 @@ namespace TonelineEQ
         const string AutoEqHost = "raw.githubusercontent.com";
         const int MaxIndexBytes = 16 * 1024 * 1024, MaxPresetBytes = 512 * 1024;
 
-        // The one place Toneline EQ uses the internet. It only ever fetches text from the AutoEQ project on GitHub:
+        // The one place EarShape EQ uses the internet. It only ever fetches text from the AutoEQ project on GitHub:
         // encrypted (HTTPS), from that one address, never following a redirect to another site, with a time limit
         // and a size limit so a broken or hostile answer can't hang the app or fill the memory.
         public static string Download(string url, int maxBytes)
@@ -363,7 +363,7 @@ namespace TonelineEQ
             Uri uri;
             if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Scheme != Uri.UriSchemeHttps ||
                 !string.Equals(uri.Host, AutoEqHost, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Toneline EQ only downloads from the AutoEQ project on GitHub.");
+                throw new InvalidOperationException("EarShape EQ only downloads from the AutoEQ project on GitHub.");
             string text = Encoding.UTF8.GetString(Fetch(uri, maxBytes, null, 15000));
             return text.Length > 0 && text[0] == (char)0xFEFF ? text.Substring(1) : text;
         }
@@ -371,10 +371,10 @@ namespace TonelineEQ
         // HTTPS GET with a time limit and a size limit, never following a redirect. Callers check the address first.
         public static byte[] Fetch(Uri uri, int maxBytes, string accept, int timeoutMs)
         {
-            if (uri.Scheme != Uri.UriSchemeHttps) throw new InvalidOperationException("Toneline EQ only downloads over HTTPS.");
+            if (uri.Scheme != Uri.UriSchemeHttps) throw new InvalidOperationException("EarShape EQ only downloads over HTTPS.");
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
             HttpWebRequest req = (HttpWebRequest)WebRequest.Create(uri);
-            req.UserAgent = "TonelineEQ";
+            req.UserAgent = "EarShapeEQ";
             if (accept != null) req.Accept = accept;
             req.Timeout = timeoutMs;
             req.ReadWriteTimeout = timeoutMs;
@@ -391,7 +391,7 @@ namespace TonelineEQ
                     while ((n = s.Read(buf, 0, buf.Length)) > 0)
                     {
                         ms.Write(buf, 0, n);
-                        if (ms.Length > maxBytes) throw new InvalidOperationException("The download is bigger than expected, so Toneline EQ stopped it.");
+                        if (ms.Length > maxBytes) throw new InvalidOperationException("The download is bigger than expected, so EarShape EQ stopped it.");
                     }
                     return ms.ToArray();
                 }

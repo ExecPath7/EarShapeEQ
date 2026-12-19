@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - theming. The interface is designed in Apple's dark palette (black background, #1C1C1E cards,
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - theming. The interface is designed in Apple's dark palette (black background, #1C1C1E cards,
 // white text, system blue). Every colour is then mapped through the user's chosen accent, background and
 // text colours, so one change restyles the whole app.
 using System;
@@ -16,7 +16,7 @@ using System.Windows.Media.Animation;
 using WF = System.Windows.Forms;
 using SD = System.Drawing;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public class ThemePreset
     {
@@ -40,7 +40,7 @@ namespace TonelineEQ
         public static Color? GlowColor;    // null: the glow follows the accent
         public static Color[] VizStops;    // the five live-audio colours, floor to peak (used by the "Custom" colour mode)
 
-        // The live-audio colours Toneline EQ ships with (blue at the floor, orange at the peak).
+        // The live-audio colours EarShape EQ ships with (blue at the floor, orange at the peak).
         public static Color[] DefaultVizStops()
         {
             return new Color[] { Parse("#2F7BFF"), Parse("#3CC8F5"), Parse("#7CEBB4"), Parse("#F5E25C"), Parse("#FF9F43") };
@@ -68,7 +68,7 @@ namespace TonelineEQ
 
         public static string FontLabel(string f) { return f == DefaultFont ? "Inter (default)" : f.Split(',')[0].Trim(); }
 
-        // Turns a font list into a FontFamily, pointing "Inter" at the copy shipped next to TonelineEQ.exe.
+        // Turns a font list into a FontFamily, pointing "Inter" at the copy shipped next to EarShapeEQ.exe.
         public static FontFamily FamilyFor(string names)
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -299,7 +299,7 @@ namespace TonelineEQ
             s["theme.vizStops"] = VizStops != null && VizStops.Length == 5 ? string.Join(",", Array.ConvertAll<Color, string>(VizStops, Hex)) : "";
         }
 
-        // True when every look setting is still how Toneline EQ comes.
+        // True when every look setting is still how EarShape EQ comes.
         public static bool IsDefaultLook
         {
             get
@@ -316,7 +316,7 @@ namespace TonelineEQ
             Text = DefaultTextFor(Bg);
         }
 
-        // The text colour Toneline EQ would use on this background: white, or black on light backgrounds.
+        // The text colour EarShape EQ would use on this background: white, or black on light backgrounds.
         public static Color DefaultTextFor(Color bg)
         {
             if (Contrast(DefText, bg) >= 4.5) return DefText;

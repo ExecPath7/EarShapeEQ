@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - self-test (TonelineEQ.exe --selftest <folder>). Exercises every page, window and feature in an
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - self-test (EarShapeEQ.exe --selftest <folder>). Exercises every page, window and feature in an
 // isolated data folder and writes selftest.txt plus screenshots. Never touches Equalizer APO or startup.
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ using System.Windows.Media.Imaging;
 using System.Runtime.InteropServices;
 using SD = System.Drawing;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public partial class MainWindow
     {
@@ -157,7 +157,7 @@ namespace TonelineEQ
             testLog = new StreamWriter(Path.Combine(dir, "selftest.txt"), false);
             try
             {
-                TLog("Toneline EQ " + Program.Version + " self-test, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                TLog("EarShape EQ " + Program.Version + " self-test, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                 TLog("Windows " + Environment.OSVersion.Version + ", .NET " + Environment.Version + ", 64-bit process: " + Environment.Is64BitProcess);
                 TLog("Equalizer APO config folder: " + (apoDir ?? "not found") + "  writable=" + apoWritable + "  connected=" + apoHooked);
                 TLog("");
@@ -300,13 +300,13 @@ namespace TonelineEQ
                     using (MemoryStream ms = new MemoryStream())
                     {
                         using (System.IO.Compression.DeflateStream ds = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionMode.Compress, true)) ds.Write(filler, 0, filler.Length);
-                        bomb = "Toneline:" + Convert.ToBase64String(ms.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+                        bomb = "EarShape:" + Convert.ToBase64String(ms.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_');
                     }
                     TLog("      a " + bomb.Length + "-character code that unpacks to 8 MB");
                     System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
                     Check(ShareCode.Decode(bomb) == null, "oversized code accepted");
                     Check(clock.ElapsedMilliseconds < 2000, "took " + clock.ElapsedMilliseconds + " ms");
-                    Check(ShareCode.Decode("Toneline:" + new string('A', ShareCode.MaxCodeChars + 4)) == null, "overlong code accepted");
+                    Check(ShareCode.Decode("EarShape:" + new string('A', ShareCode.MaxCodeChars + 4)) == null, "overlong code accepted");
                 });
                 T("downloads only come from the AutoEQ project", delegate
                 {
@@ -367,7 +367,7 @@ namespace TonelineEQ
                         Check(wav[0] == 'R' && wav[1] == 'I' && wav[2] == 'F' && wav[3] == 'F', "no RIFF header");
                         Check(ms.CanWrite, "the stream was closed");
                     }
-                    Check(!File.Exists(Path.Combine(Path.GetTempPath(), "TonelineEQ-mic-test.wav")), "a mic recording is on the disk");
+                    Check(!File.Exists(Path.Combine(Path.GetTempPath(), "EarShapeEQ-mic-test.wav")), "a mic recording is on the disk");
                 });
                 T("arrow keys move the selected band", delegate
                 {
@@ -432,43 +432,45 @@ namespace TonelineEQ
                     foreach (Preset p in OutPage.AllPresets().Concat(MicPage.AllPresets()))
                     {
                         string code = ShareCode.Encode(p);
-                        Preset back = ShareCode.Decode("Try my EQ: " + code + " (made in Toneline EQ)");
+                        Preset back = ShareCode.Decode("Try my EQ: " + code + " (made in EarShape EQ)");
                         Check(back != null && back.Name == p.Name && back.Bands.Count == p.Bands.Count && Math.Abs(back.Preamp - p.Preamp) < 0.01, "share code failed for " + p.Name);
                     }
                     TLog("      example: " + OutPage.DebugShareCode());
                     Check(ShareCode.Decode("no code here") == null && ShareCode.Decode("EasyEQ:!!!!!!!!!!") == null, "bad codes accepted");
                 });
-                T("rename: new share codes start with Toneline:", delegate
+                T("rename: new share codes start with EarShape:", delegate
                 {
                     string code = ShareCode.Encode(OutPage.AllPresets().First());
-                    Check(code.StartsWith("Toneline:"), "code starts " + code.Substring(0, Math.Min(12, code.Length)));
-                    Preset viaOld = ShareCode.Decode("EasyEQ:" + code.Substring("Toneline:".Length));
-                    Check(viaOld != null, "old EasyEQ: prefix no longer decodes");
+                    Check(code.StartsWith("EarShape:"), "code starts " + code.Substring(0, Math.Min(12, code.Length)));
+                    foreach (string old in new[] { "EasyEQ:", "Toneline:" })
+                        Check(ShareCode.Decode(old + code.Substring("EarShape:".Length)) != null, "old " + old + " prefix no longer decodes");
                 });
-                T("rename: Equalizer APO moves from EasyEQ.txt to TonelineEQ.txt", delegate
+                foreach (string oldName in new[] { "TonelineEQ", "EasyEQ" })
+                T("rename: Equalizer APO moves from " + oldName + ".txt to EarShapeEQ.txt", delegate
                 {
-                    string d = Path.Combine(Path.GetTempPath(), "TonelineEQ-apo-test-" + Guid.NewGuid().ToString("N"));
+                    string d = Path.Combine(Path.GetTempPath(), "EarShapeEQ-apo-test-" + Guid.NewGuid().ToString("N"));
                     Directory.CreateDirectory(d);
                     try
                     {
-                        File.WriteAllText(Path.Combine(d, "config.txt"), "Device: all\r\n# Managed by EasyEQ.\r\nInclude: EasyEQ.txt\r\n");
-                        File.WriteAllText(Path.Combine(d, "EasyEQ.txt"), "Preamp: -3 dB\r\nFilter: ON PK Fc 1000 Hz Gain 2 dB Q 1\r\n");
+                        File.WriteAllText(Path.Combine(d, "config.txt"), "Device: all\r\n# Managed by " + (oldName == "EasyEQ" ? oldName : "Toneline EQ") + ".\r\nInclude: " + oldName + ".txt\r\n");
+                        File.WriteAllText(Path.Combine(d, oldName + ".txt"), "Preamp: -3 dB\r\nFilter: ON PK Fc 1000 Hz Gain 2 dB Q 1\r\n");
+                        Check(Apo.CanWrite(d), "test folder not writable");   // leaves an empty EarShapeEQ.txt, like the real app
                         Check(!Apo.IsHooked(d), "old include counted as hooked");
                         Check(Apo.MigrateLegacy(d), "migration did nothing");
                         string cfg = File.ReadAllText(Path.Combine(d, "config.txt"));
                         Check(Apo.IsHooked(d), "not hooked after migration");
-                        Check(cfg.IndexOf("EasyEQ.txt", StringComparison.OrdinalIgnoreCase) < 0, "config.txt still includes EasyEQ.txt");
+                        Check(cfg.IndexOf(oldName + ".txt", StringComparison.OrdinalIgnoreCase) < 0, "config.txt still includes " + oldName + ".txt");
                         Check(cfg.Contains("Device: all"), "other config lines lost");
-                        Check(File.ReadAllText(Path.Combine(d, "TonelineEQ.txt")).Contains("Gain 2 dB"), "EQ not carried over");
-                        Check(!File.ReadAllText(Path.Combine(d, "EasyEQ.txt")).Contains("Filter:"), "old file still has filters (double EQ risk)");
+                        Check(File.ReadAllText(Path.Combine(d, "EarShapeEQ.txt")).Contains("Gain 2 dB"), "EQ not carried over");
+                        Check(!File.ReadAllText(Path.Combine(d, oldName + ".txt")).Contains("Filter:"), "old file still has filters (double EQ risk)");
                         Check(!Apo.MigrateLegacy(d), "migration ran twice");
                     }
                     finally { try { Directory.Delete(d, true); } catch { } }
                 });
-                T("rename: settings copy over from the EasyEQ folder", delegate
+                T("rename: settings copy over from the old folder", delegate
                 {
-                    string root = Path.Combine(Path.GetTempPath(), "TonelineEQ-store-test-" + Guid.NewGuid().ToString("N"));
-                    string from = Path.Combine(root, "EasyEQ"), to = Path.Combine(root, "TonelineEQ");
+                    string root = Path.Combine(Path.GetTempPath(), "EarShapeEQ-store-test-" + Guid.NewGuid().ToString("N"));
+                    string from = Path.Combine(root, "TonelineEQ"), to = Path.Combine(root, "EarShapeEQ");
                     Directory.CreateDirectory(Path.Combine(from, "presets"));
                     try
                     {
@@ -666,6 +668,13 @@ namespace TonelineEQ
                         ApplyTheme();
                     }
                 });
+                T("light theme reaches the window itself", delegate
+                {
+                    Check(Theme.IsLight, "the last preset should be light");
+                    SolidColorBrush back = Background as SolidColorBrush;
+                    Check(back != null && back.Color.A >= 100 && back.Color.R > 200, "the window background stayed dark or clear");
+                    if (Glass.WindowsBuild >= 22000) Check(Glass.SyncTheme(this), "Windows didn't accept the light window");
+                });
                 await Task.Delay(800);
                 EqPage.DemoSound = true;
                 await Task.Delay(1200);
@@ -777,7 +786,7 @@ namespace TonelineEQ
                     Theme.FixTextContrast();
                     Check(Theme.Contrast(Theme.Text, Theme.Bg) >= 4.5, "text still unreadable: " + Theme.Hex(Theme.Text));
                 });
-                T("Default theme is how Toneline EQ comes", delegate
+                T("Default theme is how EarShape EQ comes", delegate
                 {
                     Theme.ResetAll(); VizColor = 0; openWheel = null; OptionsChanged(); ApplyTheme();
                     Check(Theme.IsDefaultLook, "not the default look after Default");
@@ -796,7 +805,7 @@ namespace TonelineEQ
                     if (after != before) LinkPreset(OutPage);
                 });
 
-                T("on-screen message", delegate { ShowOsd("Toneline EQ self-test"); Check(osd != null && osd.IsVisible, "OSD not shown"); });
+                T("on-screen message", delegate { ShowOsd("EarShape EQ self-test"); Check(osd != null && osd.IsVisible, "OSD not shown"); });
                 await Task.Delay(400);
                 T("screenshot: on-screen message", delegate { Snap((FrameworkElement)osd.Content, "11-osd.png"); });
 
@@ -876,7 +885,7 @@ namespace TonelineEQ
 
                 T("updater reads GitHub's answer", delegate
                 {
-                    string json = "{\"url\":\"https://api.github.com/x\",\"tag_name\":\"v9.9\",\"name\":\"Toneline EQ 9.9\",\"draft\":false,\"prerelease\":false," +
+                    string json = "{\"url\":\"https://api.github.com/x\",\"tag_name\":\"v9.9\",\"name\":\"EarShape EQ 9.9\",\"draft\":false,\"prerelease\":false," +
                         "\"author\":{\"login\":\"ExecPath7\"},\"body\":\"## What's new\\r\\n- **Faster** graph\\r\\n- Caf\\u00e9 mode, see [notes](https://x.y)\\r\\n\"}";
                     UpdateInfo ui = Updater.ParseRelease(json);
                     Check(ui != null && ui.Version == "9.9" && ui.Tag == "v9.9", "tag not read");
@@ -891,8 +900,10 @@ namespace TonelineEQ
                 });
                 T("updater only talks to its own GitHub page", delegate
                 {
-                    Check(Updater.ZipUri("v0.7").AbsoluteUri == "https://codeload.github.com/ExecPath7/TonelineEQ/zip/refs/tags/v0.7", Updater.ZipUri("v0.7").AbsoluteUri);
-                    Check(Updater.LatestUri.Host == "api.github.com", "API address");
+                    Check(Updater.ZipUri(Updater.Repo, "v0.7").AbsoluteUri == "https://codeload.github.com/ExecPath7/EarShapeEQ/zip/refs/tags/v0.7", "new address");
+                    Check(Updater.ZipUri(Updater.OldRepo, "v0.7").AbsoluteUri == "https://codeload.github.com/ExecPath7/TonelineEQ/zip/refs/tags/v0.7", "old address");
+                    Check(Updater.ZipUri("evil/x", "v0.7").AbsoluteUri.Contains("/ExecPath7/EarShapeEQ/"), "another project was accepted");
+                    Check(Updater.LatestUri(Updater.Repo).Host == "api.github.com", "API address");
                     foreach (string[] bad in new[] { new[] { "https://evil.example/x", "api.github.com" }, new[] { "https://api.github.com/x", "evil.example" },
                                                      new[] { "http://api.github.com/x", "api.github.com" }, new[] { "https://raw.githubusercontent.com/x", "raw.githubusercontent.com" } })
                     {
@@ -902,21 +913,21 @@ namespace TonelineEQ
                     }
                     string fake = Path.Combine(dir, "fake-update");
                     if (Directory.Exists(fake)) Directory.Delete(fake, true);
-                    Directory.CreateDirectory(Path.Combine(Path.Combine(fake, "TonelineEQ-0.7"), "src"));
+                    Directory.CreateDirectory(Path.Combine(Path.Combine(fake, "EarShapeEQ-0.7"), "src"));
                     Check(Updater.FindSource(fake) == null, "a folder without build.cmd was accepted");
-                    File.WriteAllText(Path.Combine(Path.Combine(fake, "TonelineEQ-0.7"), "build.cmd"), "");
-                    File.WriteAllText(Path.Combine(Path.Combine(Path.Combine(fake, "TonelineEQ-0.7"), "src"), "Program.cs"), "");
-                    Check(Updater.FindSource(fake) == Path.Combine(fake, "TonelineEQ-0.7"), "source folder not found");
+                    File.WriteAllText(Path.Combine(Path.Combine(fake, "EarShapeEQ-0.7"), "build.cmd"), "");
+                    File.WriteAllText(Path.Combine(Path.Combine(Path.Combine(fake, "EarShapeEQ-0.7"), "src"), "Program.cs"), "");
+                    Check(Updater.FindSource(fake) == Path.Combine(fake, "EarShapeEQ-0.7"), "source folder not found");
                     Directory.CreateDirectory(Path.Combine(fake, "Another"));
                     Check(Updater.FindSource(fake) == null, "two top folders were accepted");
                 });
                 T("update button and window", delegate
                 {
-                    UpdateReady = new UpdateInfo { Tag = "v0.8", Version = "0.8", Page = "https://github.com/ExecPath7/TonelineEQ/releases/tag/v0.8",
+                    UpdateReady = new UpdateInfo { Tag = "v9.9", Version = "9.9", Page = "https://github.com/ExecPath7/EarShapeEQ/releases/tag/v9.9",
                         Notes = Updater.PlainNotes("## What's new\n- The graph draws faster\n- New presets for gaming headsets\n- Fixed: the mic test on USB microphones") };
                     ShowUpdatePill();
-                    Check(updatePill != null && updatePill.Visibility == Visibility.Visible && (updatePill.Content as string) == "Update to 0.8", "the Update button didn't show");
-                    updateSkip = "0.8";
+                    Check(updatePill != null && updatePill.Visibility == Visibility.Visible && (updatePill.Content as string) == "Update to 9.9", "the Update button didn't show");
+                    updateSkip = "9.9";
                     ShowUpdatePill();
                     Check(updatePill.Visibility == Visibility.Collapsed, "a skipped version still shows");
                     updateSkip = "";
@@ -940,18 +951,20 @@ namespace TonelineEQ
                     string updRoot = null;
                     string updError = null;
                     System.Diagnostics.Stopwatch updClock = System.Diagnostics.Stopwatch.StartNew();
-                    try { updRoot = await Task.Run(() => Updater.Prepare(new UpdateInfo { Tag = "v0.7", Version = "0.7" }, updZip, delegate (string step) { })); }
+                    try { updRoot = await Task.Run(() => Updater.Prepare(new UpdateInfo { Tag = "v" + Program.Version, Version = Program.Version }, updZip, delegate (string step) { })); }
                     catch (Exception updEx) { updError = updEx.Message; }
-                    T("update: unpack and build version 0.7 (" + updClock.ElapsedMilliseconds / 1000 + " s)", delegate
+                    T("update: unpack and build version " + Program.Version + " (" + updClock.ElapsedMilliseconds / 1000 + " s)", delegate
                     {
                         Check(updError == null, updError);
-                        Check(File.Exists(Path.Combine(Path.Combine(updRoot, "out"), "TonelineEQ.exe")), "no exe was built");
+                        Check(File.Exists(Path.Combine(Path.Combine(updRoot, "out"), "EarShapeEQ.exe")), "no exe was built");
+                        Check(File.Exists(Path.Combine(Path.Combine(updRoot, "out"), "TonelineEQ.exe")), "no exe for updates from Toneline EQ 0.65 to 0.8");
                     });
                     T("update: the new version puts itself in place (dry run)", delegate
                     {
                         string into = Path.Combine(dir, "update-into");
                         if (Directory.Exists(into)) Directory.Delete(into, true);
-                        System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(Path.Combine(Path.Combine(updRoot, "out"), "TonelineEQ.exe"),
+                        System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(Path.Combine(Path.Combine(updRoot, "out"), "TonelineEQ.exe"),   // as Toneline EQ 0.8 starts it
+
                             "--finish-update \"" + updRoot + "\" --into \"" + into + "\"");
                         psi.UseShellExecute = false;
                         using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi))
@@ -959,7 +972,7 @@ namespace TonelineEQ
                             Check(p.WaitForExit(60000), "it didn't finish");
                             Check(p.ExitCode == 0, "exit code " + p.ExitCode);
                         }
-                        Check(File.Exists(Path.Combine(into, "TonelineEQ.exe")), "the exe wasn't copied");
+                        Check(File.Exists(Path.Combine(into, "EarShapeEQ.exe")), "the exe wasn't copied");
                         Check(File.Exists(Path.Combine(into, "LICENSE.txt")), "the license wasn't copied");
                         Check(File.Exists(Path.Combine(Path.Combine(into, "fonts"), "Inter-Regular.ttf")), "the fonts weren't copied");
                     });

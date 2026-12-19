@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - a colour wheel: hue around the circle, saturation from the centre out, plus a brightness slider and a hex box.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - a colour wheel: hue around the circle, saturation from the centre out, plus a brightness slider and a hex box.
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,7 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public class ColorWheel : Border
     {

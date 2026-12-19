@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - an Easy Effects style equalizer for Windows (headphones and microphone), powered by Equalizer APO.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - an Easy Effects style equalizer for Windows (headphones and microphone), powered by Equalizer APO.
 // Written for the C# 5 compiler that ships with Windows (.NET Framework 4), so it builds without Visual Studio.
 using System;
 using System.Linq;
@@ -8,11 +8,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public static class Program
     {
-        public const string Version = "0.8";
+        public const string Version = "0.9";
         public static bool StartInTray;
         public static bool JustUpdated;   // started by the updater: say "Updated to ..." once
         public static bool SelfTest;
@@ -41,7 +41,7 @@ namespace TonelineEQ
                 // Every problem is logged, but a problem that repeats (say, on every frame) shows one message, not a wall of them.
                 if (errorBoxOpen || (DateTime.Now - lastErrorBox).TotalSeconds < 30) return;
                 errorBoxOpen = true;
-                try { MessageBox.Show("Toneline EQ hit a problem and wrote it to:\n" + Store.ErrorLog + "\n\n" + e.Exception.Message, "Toneline EQ", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                try { MessageBox.Show("EarShape EQ hit a problem and wrote it to:\n" + Store.ErrorLog + "\n\n" + e.Exception.Message, "EarShape EQ", MessageBoxButton.OK, MessageBoxImage.Warning); }
                 finally { errorBoxOpen = false; lastErrorBox = DateTime.Now; }
             };
         }
@@ -54,6 +54,7 @@ namespace TonelineEQ
             {
                 Application setupApp = new Application();
                 HookErrors(setupApp);
+                Store.ReadOldFolder = Has(args, "--setup");
                 try { Theme.Load(Store.LoadSettings()); setupApp.Resources = Theme.Resources(); } catch (Exception ex) { Store.LogError(ex); }
                 string source = null;
                 int i = Array.FindIndex(args, a => string.Equals(a, "--setup", StringComparison.OrdinalIgnoreCase));
@@ -76,12 +77,12 @@ namespace TonelineEQ
             }
 
             // Self-test: runs every page and window in an isolated data folder, writes a report and screenshots, then exits.
-            // It never writes to Equalizer APO, startup, hotkeys or the tray, and ignores any running Toneline EQ.
+            // It never writes to Equalizer APO, startup, hotkeys or the tray, and ignores any running EarShape EQ.
             if (Has(args, "--selftest"))
             {
                 SelfTest = true;
                 int t = Array.FindIndex(args, a => string.Equals(a, "--selftest", StringComparison.OrdinalIgnoreCase));
-                string dir = t + 1 < args.Length ? args[t + 1].Trim('"') : System.IO.Path.Combine(System.IO.Path.GetTempPath(), "TonelineEQ-selftest");
+                string dir = t + 1 < args.Length ? args[t + 1].Trim('"') : System.IO.Path.Combine(System.IO.Path.GetTempPath(), "EarShapeEQ-selftest");
                 System.IO.Directory.CreateDirectory(dir);
                 Store.DirOverride = System.IO.Path.Combine(dir, "appdata");
                 string crash = System.IO.Path.Combine(dir, "selftest-crash.txt");
@@ -111,14 +112,14 @@ namespace TonelineEQ
             StartInTray = Has(args, "--tray");
             JustUpdated = Has(args, "--updated");
             bool created;
-            instanceLock = new Mutex(true, "TonelineEQ.SingleInstance", out created);
-            EventWaitHandle showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "TonelineEQ.ShowWindow");
+            instanceLock = new Mutex(true, "EarShapeEQ.SingleInstance", out created);
+            EventWaitHandle showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "EarShapeEQ.ShowWindow");
             if (!created)
             {
                 if (!StartInTray) showSignal.Set();
                 return;
             }
-            EventWaitHandle quitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "TonelineEQ.Quit");
+            EventWaitHandle quitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "EarShapeEQ.Quit");
 
             Application app = new Application();
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -135,7 +136,7 @@ namespace TonelineEQ
             catch (Exception ex)
             {
                 Store.LogError(ex);
-                MessageBox.Show("Toneline EQ couldn't start:\n" + ex.Message + "\n\nDetails are in " + Store.ErrorLog, "Toneline EQ", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("EarShape EQ couldn't start:\n" + ex.Message + "\n\nDetails are in " + Store.ErrorLog, "EarShape EQ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

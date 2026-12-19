@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - "Now Playing": what Spotify, a browser or any media app is playing, with its artwork and
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - "Now Playing": what Spotify, a browser or any media app is playing, with its artwork and
 // play/pause/skip, read from Windows' media controls (the same source as the volume flyout).
 // It is compiled in when the build finds Windows' media APIs (NOWPLAYING); otherwise it stays hidden.
 using System;
@@ -13,7 +13,7 @@ using Windows.Media.Control;
 using Windows.Storage.Streams;
 #endif
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public class NowPlayingInfo
     {

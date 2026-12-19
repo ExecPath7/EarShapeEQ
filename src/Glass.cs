@@ -1,7 +1,7 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 ExecPath7. Toneline EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
-// Toneline EQ - macOS-style window materials on Windows 11: the Mica backdrop (the desktop's colours softly showing
-// through, like macOS vibrancy) and a unified title bar where Toneline EQ's own header replaces the Windows caption.
+// Copyright (C) 2026 ExecPath7. EarShape EQ comes with ABSOLUTELY NO WARRANTY; see LICENSE.txt.
+// EarShape EQ - macOS-style window materials on Windows 11: the Mica backdrop (the desktop's colours softly showing
+// through, like macOS vibrancy) and a unified title bar where EarShape EQ's own header replaces the Windows caption.
 // Everything here is done by Windows' compositor, so it costs no CPU. Older Windows keeps the solid look.
 using System;
 using System.Runtime.InteropServices;
@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
 
-namespace TonelineEQ
+namespace EarShapeEQ
 {
     public static class Glass
     {
@@ -63,6 +63,32 @@ namespace TonelineEQ
             WindowChrome.SetWindowChrome(w, ch);
         }
 
+        // What sits between the Mica backdrop and the panels. The stock black background shows Mica as it is;
+        // any other background colour tints it, so light mode and custom colours reach the whole window.
+        public static Brush Backing()
+        {
+            if (Theme.Bg == Theme.DefBg) return Brushes.Transparent;
+            Color c = Theme.Bg;
+            c.A = (byte)(Theme.IsLight ? 150 : 170);
+            SolidColorBrush b = new SolidColorBrush(c);
+            b.Freeze();
+            return b;
+        }
+
+        // Tells Windows whether this window is light or dark: the title bar, its buttons and Mica all follow it.
+        // Needed on every theme change, not only when the window opens. False when there is no window yet or Windows refused.
+        public static bool SyncTheme(Window w)
+        {
+            try
+            {
+                IntPtr h = new WindowInteropHelper(w).Handle;
+                if (h == IntPtr.Zero) return false;
+                int dark = Theme.IsLight ? 0 : 1;
+                return DwmSetWindowAttribute(h, DarkModeAttr, ref dark, 4) == 0 || DwmSetWindowAttribute(h, 19, ref dark, 4) == 0;
+            }
+            catch { return false; }
+        }
+
         // Turns the Mica backdrop on. Returns false when Windows refused, so the caller can fall back to solid.
         public static bool Enable(Window w, bool extendFrame)
         {
@@ -74,11 +100,10 @@ namespace TonelineEQ
                 if (h == IntPtr.Zero || src == null || src.CompositionTarget == null) return false;
                 src.CompositionTarget.BackgroundColor = Colors.Transparent;
                 if (extendFrame) { Margins m = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 }; DwmExtendFrameIntoClientArea(h, ref m); }
-                int dark = Theme.IsLight ? 0 : 1;
-                DwmSetWindowAttribute(h, DarkModeAttr, ref dark, 4);
+                SyncTheme(w);
                 int type = BackdropMica;
                 if (DwmSetWindowAttribute(h, BackdropAttr, ref type, 4) != 0) return false;
-                w.Background = Brushes.Transparent;
+                w.Background = Backing();
                 return true;
             }
             catch { return false; }

@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="96" alt="Toneline EQ icon">
+  <img src="docs/images/icon.png" width="96" alt="EarShape EQ icon">
 </p>
 
-<h1 align="center">Toneline EQ</h1>
+<h1 align="center">EarShape EQ</h1>
 
 <p align="center">
   <b>A free, good-looking equalizer for everything you hear and say on Windows.</b><br>
-  EQ for your headphones and your microphone in one small app. Works in every game, browser, Discord and OBS.
+  EQ for your headphones and your microphone in one small app. Works in every game, browser, Discord and OBS.<br>
+  <sub>Formerly Toneline EQ.</sub>
 </p>
 
 <p align="center">
@@ -20,20 +21,20 @@
 
 <p align="center">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0A84FF">
-  <img alt="Version 0.8" src="https://img.shields.io/badge/version-0.8-30D158">
+  <img alt="Version 0.9" src="https://img.shields.io/badge/version-0.9-30D158">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-8E8E93">
   <img alt="Free, no ads, no tracking" src="https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20tracking-FF9F0A">
 </p>
 
 <p align="center">
-  <a href="https://github.com/ExecPath7/TonelineEQ/releases/latest/download/TonelineEQ.zip"><b>⬇️ Download Toneline EQ (zip)</b></a>
+  <a href="https://github.com/ExecPath7/EarShapeEQ/releases/latest/download/EarShapeEQ.zip"><b>⬇️ Download EarShape EQ (zip)</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/main.png" width="900" alt="Toneline EQ showing the presets list, the V-shape preset on the EQ graph, the live visualizer and Now Playing">
+  <img src="docs/images/main.png" width="900" alt="EarShape EQ showing the presets list, the V-shape preset on the EQ graph, the live visualizer and Now Playing">
 </p>
 
-## Why Toneline EQ
+## Why EarShape EQ
 
 - 🎧 **Better sound in one click.** 40+ presets, or find your exact headphone model and load a measured correction.
 - 🎙️ **Sound better to others.** A separate EQ for your mic, with voice presets, fixes for hum and boom, and a 5-second "Test my mic".
@@ -43,13 +44,13 @@
 ## Get started
 
 1. Install the free [**Equalizer APO**](https://sourceforge.net/projects/equalizerapo/) audio engine, tick your devices, and restart Windows.
-2. [**Download Toneline EQ**](https://github.com/ExecPath7/TonelineEQ/releases/latest/download/TonelineEQ.zip), right-click the zip → **Extract All…**, and double-click **`Install Toneline EQ.cmd`** in the extracted folder.
-3. Open Toneline EQ, click **Connect**, and pick a preset.
+2. [**Download EarShape EQ**](https://github.com/ExecPath7/EarShapeEQ/releases/latest/download/EarShapeEQ.zip), right-click the zip → **Extract All…**, and double-click **`Install EarShape EQ.cmd`** in the extracted folder.
+3. Open EarShape EQ, click **Connect**, and pick a preset.
 
 👉 **New to this? Follow the [step-by-step install guide](INSTALL.md).** It has pictures and fixes for common problems.
 
 > [!NOTE]
-> Toneline EQ is the app you tune in. Equalizer APO is the engine that applies the EQ inside Windows, so you need both. Toneline EQ connects to it for you.
+> EarShape EQ is the app you tune in. Equalizer APO is the engine that applies the EQ inside Windows, so you need both. EarShape EQ connects to it for you.
 
 ## Features
 
@@ -76,7 +77,7 @@
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="docs/images/light.png" width="70%" alt="Toneline EQ in the light theme"><br>
+      <img src="docs/images/light.png" width="70%" alt="EarShape EQ in the light theme"><br>
       <b>Light and dark.</b> Pick a theme, or follow your own colors.
     </td>
   </tr>
@@ -88,7 +89,7 @@
 - **Interactive graph:** drag the dots to shape the sound. Scroll over a dot to change its width (Q), double-click to add a band, press Delete to remove one, and use Ctrl+Z / Ctrl+Y to undo and redo.
 - **40+ ready-made presets:** basics, music styles, games and movies, speakers, and for the mic: voice styles, fixes and mic types. Each one shows a tiny preview of its curve.
 - **Per-device presets:** link a preset to a device and it loads by itself whenever that device becomes the Windows default.
-- **Share codes:** copy a preset as a short `Toneline:…` code. Anyone can paste it to load your EQ, even from inside a chat message.
+- **Share codes:** copy a preset as a short `EarShape:…` code. Anyone can paste it to load your EQ, even from inside a chat message.
 - **Live visualizer** that colors itself by loudness.
 - **Now Playing:** shows the current song from Spotify, a browser or any player, with play, pause and skip.
 - **Crossfeed:** makes headphones sound more like speakers in front of you, less "inside your head". One slider.
@@ -116,19 +117,19 @@ Inside the app: Ctrl+Z / Ctrl+Y undo and redo, the arrow keys nudge the selected
 <details>
 <summary><b>Is it really free?</b></summary>
 
-Yes. Toneline EQ is free and open source under the GNU GPL v3. There are no ads, no accounts and no paid version.
+Yes. EarShape EQ is free and open source under the GNU GPL v3. There are no ads, no accounts and no paid version.
 </details>
 
 <details>
-<summary><b>Does my EQ keep working when I close Toneline EQ?</b></summary>
+<summary><b>Does my EQ keep working when I close EarShape EQ?</b></summary>
 
-Yes. Equalizer APO applies the EQ inside Windows, so it stays on even when Toneline EQ isn't running. Keep Toneline EQ in the tray if you want per-device presets and the keyboard shortcuts.
+Yes. Equalizer APO applies the EQ inside Windows, so it stays on even when EarShape EQ isn't running. Keep EarShape EQ in the tray if you want per-device presets and the keyboard shortcuts.
 </details>
 
 <details>
 <summary><b>Why does Windows warn me when I install it?</b></summary>
 
-Toneline EQ isn't code-signed, so Windows SmartScreen doesn't recognize it yet. That's also why it's installed from source: the installer builds it on your PC with the compiler that comes with Windows, so you can read every line first. Click **More info → Run anyway**.
+EarShape EQ isn't code-signed, so Windows SmartScreen doesn't recognize it yet. That's also why it's installed from source: the installer builds it on your PC with the compiler that comes with Windows, so you can read every line first. Click **More info → Run anyway**.
 </details>
 
 <details>
@@ -138,25 +139,25 @@ It works with any device Equalizer APO is installed on. Tick the device in Equal
 </details>
 
 <details>
-<summary><b>I used EasyEQ. What happens to my presets?</b></summary>
+<summary><b>I used Toneline EQ or EasyEQ. What happens to my presets?</b></summary>
 
-EasyEQ is Toneline EQ's old name. Installing Toneline EQ replaces it and brings over your presets, settings, colors and device links. Old `EasyEQ:` share codes still work.
+Those are EarShape EQ's old names. Installing EarShape EQ replaces the old app and brings over your presets, settings, colors and device links. Old `Toneline:` and `EasyEQ:` share codes still work.
 </details>
 
 <details>
 <summary><b>How do I uninstall it?</b></summary>
 
-Windows **Settings → Apps → Installed apps → Toneline EQ → Uninstall**. You can put back your Equalizer APO settings from before Toneline EQ and choose whether to keep your presets.
+Windows **Settings → Apps → Installed apps → EarShape EQ → Uninstall**. You can put back your Equalizer APO settings from before EarShape EQ and choose whether to keep your presets.
 </details>
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| The app | `%LOCALAPPDATA%\Programs\TonelineEQ` |
-| Presets and settings | `%APPDATA%\TonelineEQ` |
-| Error log (if any) | `%APPDATA%\TonelineEQ\error.log` |
-| Equalizer APO config written by Toneline EQ | `C:\Program Files\EqualizerAPO\config\TonelineEQ.txt` |
+| The app | `%LOCALAPPDATA%\Programs\EarShapeEQ` |
+| Presets and settings | `%APPDATA%\EarShapeEQ` |
+| Error log (if any) | `%APPDATA%\EarShapeEQ\error.log` |
+| Equalizer APO config written by EarShape EQ | `C:\Program Files\EqualizerAPO\config\EarShapeEQ.txt` |
 
 ## Safety
 
@@ -164,7 +165,7 @@ Equalizer boosts make sound louder. **Start with the volume low** after loading 
 
 ## Privacy
 
-Toneline EQ collects no data: no accounts, no analytics, no ads. It only goes online when you search **Find my headphones**, to download AutoEQ files from GitHub. Details are in [PRIVACY.txt](PRIVACY.txt).
+EarShape EQ collects no data: no accounts, no analytics, no ads. It only goes online when you search **Find my headphones**, to download AutoEQ files from GitHub. Details are in [PRIVACY.txt](PRIVACY.txt).
 
 ## Credits
 
@@ -176,22 +177,22 @@ Full notices are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build Toneline EQ from source and run its self-test. Security reports: see [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build EarShape EQ from source and run its self-test. Security reports: see [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 
-Toneline EQ is provided **as is, with no warranty of any kind**. You use it at your own risk. The authors aren't liable for any damage to hearing, equipment, software or data. See sections 15 and 16 of the [license](LICENSE.txt).
+EarShape EQ is provided **as is, with no warranty of any kind**. You use it at your own risk. The authors aren't liable for any damage to hearing, equipment, software or data. See sections 15 and 16 of the [license](LICENSE.txt).
 
 ## Trademarks
 
-Toneline EQ is an independent project. It is **not affiliated with, sponsored by or endorsed by** Equalizer APO, AutoEQ, Apple, Microsoft, or any headphone, microphone or software brand. Product and company names, including the device names in presets, belong to their owners and are used only to describe compatibility.
+EarShape EQ is an independent project. It is **not affiliated with, sponsored by or endorsed by** Equalizer APO, AutoEQ, Apple, Microsoft, or any headphone, microphone or software brand. Product and company names, including the device names in presets, belong to their owners and are used only to describe compatibility.
 
-The name **Toneline EQ** and its icon identify this project. If you publish a changed version, please give it a different name and icon.
+The name **EarShape EQ** and its icon identify this project. If you publish a changed version, please give it a different name and icon.
 
 ## License
 
 Copyright © 2026 ExecPath7
 
-Toneline EQ is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License v3.0** or (at your option) any later version. See [LICENSE.txt](LICENSE.txt).
+EarShape EQ is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License v3.0** or (at your option) any later version. See [LICENSE.txt](LICENSE.txt).
 
-In short, anyone may use, share and change Toneline EQ, but anyone who distributes it, changed or not, must keep these notices and publish their source code under the same license. Nobody can take Toneline EQ closed-source.
+In short, anyone may use, share and change EarShape EQ, but anyone who distributes it, changed or not, must keep these notices and publish their source code under the same license. Nobody can take EarShape EQ closed-source.
