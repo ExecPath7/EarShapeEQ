@@ -160,18 +160,24 @@ namespace EarShapeEQ
             return b;
         }
 
-        // App mark: a dark rounded square with mirrored blue bars, like the app icon.
+        // App mark: a white ear holding an EQ curve on blue, the same drawing as the app icon (on a 256 x 256 grid).
         public static Border Logo(double size)
         {
-            Border logo = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.26), Background = Theme.Grad("#2C2C2E", "#1C1C1E") };
-            StackPanel bars = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            LinearGradientBrush br = new LinearGradientBrush(Theme.BarStart, Theme.BarEnd, 90);
-            br.Freeze();
-            double u = size / 34.0;
-            foreach (double bh in new double[] { 8, 15, 22, 13, 18, 9 })
-                bars.Children.Add(new Border { Width = 2.6 * u, Height = bh * u, CornerRadius = new CornerRadius(1.3 * u), Background = br, Margin = new Thickness(1.1 * u, 0, 1.1 * u, 0), VerticalAlignment = VerticalAlignment.Center });
-            logo.Child = bars;
-            return logo;
+            LinearGradientBrush blue = new LinearGradientBrush(Color.FromRgb(0x3F, 0xB6, 0xFF), Color.FromRgb(0x0A, 0x5F, 0xE8), 90);
+            blue.Freeze();
+            Canvas mark = new Canvas { Width = 256, Height = 256 };
+            mark.Children.Add(LogoLine("M84 112 C84 70 108 46 138 46 C170 46 190 70 190 102 C190 132 168 142 158 162 C150 180 146 208 120 208 C104 208 94 198 92 184", 21));
+            mark.Children.Add(LogoLine("M106 136 C118 136 120 92 136 92 C150 92 150 118 160 120", 17));
+            return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.26), Background = blue, Child = new Viewbox { Child = mark } };
+        }
+
+        static System.Windows.Shapes.Path LogoLine(string data, double width)
+        {
+            Geometry g = Geometry.Parse(data);
+            g.Freeze();
+            System.Windows.Shapes.Path p = new System.Windows.Shapes.Path { Data = g, Stroke = Brushes.White, StrokeThickness = width, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+            Canvas.SetLeft(p, -8);   // centred by eye
+            return p;
         }
 
         public static TextBox NumBox(Action<double> commit)
